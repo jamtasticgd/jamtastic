@@ -1,70 +1,67 @@
-# Getting Started with Create React App
+# Jamtastic
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Frontend do Jamtastic, a plataforma para formar times de game jam. Consome a API em
+[jamtastic-api](https://github.com/jamtasticgd/jamtastic-api) (Rails 8.1 + Rodauth JWT).
 
-## Available Scripts
+## Stack
 
-In the project directory, you can run:
+- Vite 8, React 19, TypeScript (strict)
+- TanStack Router (rotas baseadas em arquivos) e TanStack Query
+- Tailwind CSS v4, componentes próprios com Radix UI, lucide-react e sonner
+- react-hook-form + zod
+- Cliente de API baseado em `fetch` (`src/lib/api.ts`) com refresh automático de token
+- Vitest, Testing Library e MSW
+- ESLint (flat config, typescript-eslint, react-hooks) e Prettier
 
-### `yarn start`
+## Começando
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Requer Node 24 (veja `.tool-versions`).
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```sh
+npm install
+cp .env.example .env   # ajuste VITE_API_URL se necessário
+npm run dev
+```
 
-### `yarn test`
+A API precisa estar rodando em `VITE_API_URL` (padrão `http://localhost:3000`). Os links de
+verificação de conta e redefinição de senha enviados pela API apontam para `/verify-account?key=`
+e `/reset-password?key=` deste app.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Variáveis de ambiente
 
-### `yarn build`
+| Variável       | Descrição                 | Exemplo                 |
+| -------------- | ------------------------- | ----------------------- |
+| `VITE_API_URL` | URL base da API (sem `/`) | `http://localhost:3000` |
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Scripts
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Comando             | O que faz                     |
+| ------------------- | ----------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento   |
+| `npm run build`     | Typecheck e build de produção |
+| `npm run preview`   | Serve o build localmente      |
+| `npm run lint`      | ESLint                        |
+| `npm run typecheck` | `tsc --noEmit`                |
+| `npm test`          | Testes (Vitest)               |
+| `npm run format`    | Prettier                      |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Estrutura
 
-### `yarn eject`
+```
+src/
+  routes/       rotas (arquivos); routeTree.gen.ts é gerado pelo plugin do Vite
+  components/   ui/ (botões, inputs...), auth/, account/, teams/
+  lib/          api.ts (cliente), tokens.ts, auth.ts, queries.ts, tipos
+  test/         setup do Vitest, servidor MSW e helper de render
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Autenticação
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Os tokens (`access_token` e `refresh_token`) ficam no `localStorage`. Em um `401`, o cliente chama
+`/auth/jwt-refresh` uma única vez (compartilhada entre requisições concorrentes), guarda o novo par
+e refaz a requisição. Se o refresh falhar, a sessão é encerrada e o usuário volta para `/login`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## Deploy
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+`npm run build` gera `dist/`, um site estático. Configure o servidor para responder `index.html`
+em qualquer rota (SPA fallback).
