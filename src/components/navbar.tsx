@@ -1,11 +1,10 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown, LogOut, Plus, User, Users } from 'lucide-react'
+import { LogOut, Plus, User, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -33,14 +32,16 @@ export function Navbar() {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" aria-label="Menu do usuário">
-                    <User className="size-4" aria-hidden />
-                    <span className="max-w-32 truncate">{me?.name ?? 'Conta'}</span>
-                    <ChevronDown className="size-4" aria-hidden />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full bg-white/30"
+                    aria-label={me ? `Menu do usuário, ${me.name}` : 'Menu do usuário'}
+                  >
+                    <User className="size-5" aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  {me && <DropdownMenuLabel>{me.email}</DropdownMenuLabel>}
                   <DropdownMenuItem onSelect={() => navigate({ to: '/me' })}>
                     <User className="size-4" aria-hidden /> Meu perfil
                   </DropdownMenuItem>

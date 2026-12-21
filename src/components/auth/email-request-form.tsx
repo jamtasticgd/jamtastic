@@ -20,17 +20,15 @@ interface Props {
   title: string
   description: string
   endpoint: string
-  submitLabel: string
   successMessage: string
   defaultEmail?: string
 }
 
-/** Shared by "resend verification" and "forgot password": both just post an email. */
+/** The sketch has one screen (e-mail + "Reenviar instruções de uso") reached from both links; the endpoint and title come from the route. */
 export function EmailRequestForm({
   title,
   description,
   endpoint,
-  submitLabel,
   successMessage,
   defaultEmail,
 }: Props) {
@@ -74,9 +72,9 @@ export function EmailRequestForm({
           <FormField label="E-mail" error={errors.email}>
             <Input type="email" autoComplete="email" {...register('email')} />
           </FormField>
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting}>
             {isSubmitting && <Spinner className="size-4" />}
-            {submitLabel}
+            Reenviar instruções de uso
           </Button>
         </form>
       )}

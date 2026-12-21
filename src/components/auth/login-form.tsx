@@ -47,23 +47,16 @@ export function LoginForm({ redirect }: { redirect?: string }) {
   return (
     <AuthCard
       title="Entrar"
-      description="Acesse sua conta para participar de times."
       footer={
         <>
           <p>
             <Link to="/forgot-password" className="font-medium text-secondary hover:underline">
-              Esqueci minha senha
-            </Link>
-          </p>
-          <p>
-            Ainda não tem conta?{' '}
-            <Link to="/signup" className="font-medium text-secondary hover:underline">
-              Cadastre-se
+              Esqueceu sua senha?
             </Link>
           </p>
           <p>
             <Link to="/resend-verification" className="font-medium text-secondary hover:underline">
-              Reenviar e-mail de verificação
+              Não recebeu instruções de confirmação?
             </Link>
           </p>
         </>
@@ -84,14 +77,19 @@ export function LoginForm({ redirect }: { redirect?: string }) {
               search={{ email: unverified.email }}
               className="font-medium underline"
             >
-              Reenviar e-mail de verificação
+              Reenviar instruções de confirmação
             </Link>
           </p>
         )}
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting && <Spinner className="size-4" />}
-          Entrar
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link to="/signup">Não tenho uma conta</Link>
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting && <Spinner className="size-4" />}
+            Entrar
+          </Button>
+        </div>
       </form>
     </AuthCard>
   )

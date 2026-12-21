@@ -38,7 +38,7 @@ export function TeamCreated({ team }: { team: TeamDetail }) {
       </div>
       <Button asChild>
         <Link to="/teams/$id" params={{ id: team.id }}>
-          Ver meu time
+          Ok!
         </Link>
       </Button>
     </Card>

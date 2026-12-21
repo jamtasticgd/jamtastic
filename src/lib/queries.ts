@@ -31,7 +31,7 @@ export const myTeamsQuery = queryOptions({
 export const teamQuery = (id: string) =>
   queryOptions({
     queryKey: ['teams', id],
-    queryFn: async () => (await api<{ team: TeamDetail }>(`/teams/${id}`)).team,
+    queryFn: async () => (await api<{ team: TeamDetail }>(`/teams/${encodeURIComponent(id)}`)).team,
   })
 
 export const meQuery = queryOptions({

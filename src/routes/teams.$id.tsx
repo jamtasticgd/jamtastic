@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { TeamDetailView } from '@/components/teams/team-detail-view'
+import { Card } from '@/components/ui/card'
 import { PageSpinner } from '@/components/ui/spinner'
 import { ApiError } from '@/lib/api'
 import { skillsQuery, teamQuery } from '@/lib/queries'
@@ -27,6 +28,10 @@ export const Route = createFileRoute('/teams/$id')({
   component: function TeamPage() {
     const { id } = Route.useParams()
     const { data } = useSuspenseQuery(teamQuery(id))
-    return <TeamDetailView team={data} />
+    return (
+      <Card className="mx-auto max-w-2xl p-8">
+        <TeamDetailView team={data} />
+      </Card>
+    )
   },
 })

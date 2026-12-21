@@ -15,6 +15,13 @@ export function makeRouter(queryClient: QueryClient) {
   })
 }
 
+declare module '@tanstack/history' {
+  interface HistoryState {
+    /** Set when the home board opens a team in its modal, so closing can go back to it. */
+    fromBoard?: boolean
+  }
+}
+
 declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof makeRouter>
