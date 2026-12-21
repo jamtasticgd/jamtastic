@@ -14,6 +14,7 @@ function myTeam(overrides: Partial<MyTeam> = {}): MyTeam {
     skills: ['code'],
     members_count: 2,
     owner: { id: 'acc-1', name: 'Ana' },
+    event: { id: 'jam-1', name: 'Jam de Verão' },
     created_at: '2026-12-21T12:00:00Z',
     membership: { id: 'm-1', kind: 'admin', approved: true },
     ...overrides,
@@ -59,7 +60,7 @@ describe('MyTeams', () => {
     renderWithRouter(<MyTeams teams={[]} />)
 
     expect(await screen.findByText('Você ainda não criou nenhum time.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Criar time/ })).toHaveAttribute('href', '/teams/new')
+    expect(screen.getByRole('link', { name: /Criar time/ })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: /Encontrar um time/ })).toHaveAttribute('href', '/')
   })
 })

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Clock, Crown, ExternalLink, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
+import { JamLink } from '@/components/jams/jam-link'
 import { SkillList } from '@/components/skills'
 import { ClosedBadge } from '@/components/teams/closed-badge'
 import { Button } from '@/components/ui/button'
@@ -45,7 +46,10 @@ export function TeamDetailsDialog({ teamId, summary, onClose }: Props) {
 function TeamDetails({ team }: { team: TeamDetail }) {
   return (
     <div className="space-y-5">
-      {team.closed && <ClosedBadge />}
+      <div className="flex flex-wrap items-center gap-3">
+        <JamLink jam={team.event} />
+        {team.closed && <ClosedBadge />}
+      </div>
       <p className="whitespace-pre-line text-ink/80">{team.description}</p>
       <section>
         <h3 className="mb-2 font-bold">Membros</h3>

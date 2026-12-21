@@ -48,7 +48,7 @@ export function TeamCard({ team }: { team: TeamSummary }) {
         <Button asChild variant={team.closed ? 'danger' : 'primary'} size="sm">
           <Link
             to="/"
-            search={{ team: team.id }}
+            search={(prev) => ({ ...prev, team: team.id })}
             mask={{ to: '/teams/$id', params: { id: team.id }, unmaskOnReload: true }}
             resetScroll={false}
             state={(prev) => ({ ...prev, fromBoard: true })}

@@ -16,10 +16,6 @@ describe('Navbar', () => {
     )
     renderWithRouter(<Navbar />)
 
-    expect(await screen.findByRole('link', { name: /Novo time/ })).toHaveAttribute(
-      'href',
-      '/teams/new',
-    )
     await userEvent.click(await screen.findByRole('button', { name: 'Menu do usuário, Ana' }))
 
     expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([

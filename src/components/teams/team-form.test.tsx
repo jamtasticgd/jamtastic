@@ -7,11 +7,11 @@ import { API, http, HttpResponse, server } from '@/test/server'
 import { TeamForm } from './team-form'
 
 describe('TeamForm (new team)', () => {
-  it('uses the sketch labels and creates the team with approval on by default', async () => {
+  it('uses the sketch labels and creates the team in its jam with approval on by default', async () => {
     setTokens({ access_token: 'a', refresh_token: 'r' })
     let body: { team: Record<string, unknown> } | undefined
     server.use(
-      http.post(`${API}/teams`, async ({ request }) => {
+      http.post(`${API}/events/jam-1/teams`, async ({ request }) => {
         body = (await request.json()) as { team: Record<string, unknown> }
         return HttpResponse.json(
           {
@@ -20,6 +20,7 @@ describe('TeamForm (new team)', () => {
               ...body.team,
               members_count: 1,
               owner: { id: 'a', name: 'Ana' },
+              event: { id: 'jam-1', name: 'Jam de Verão' },
               created_at: '2026-12-21T12:00:00Z',
               members: [],
               membership: null,
@@ -30,7 +31,7 @@ describe('TeamForm (new team)', () => {
       }),
     )
     const onSaved = vi.fn()
-    renderWithRouter(<TeamForm onSaved={onSaved} />)
+    renderWithRouter(<TeamForm jamId="jam-1" onSaved={onSaved} />)
     await userEvent.type(await screen.findByLabelText('Meu time se chama'), 'Pixel Pirates')
     await userEvent.type(screen.getByLabelText('Pretendemos fazer'), 'Um jogo')
     expect(screen.getByText('E por isso procuramos pessoas com habilidades em')).toBeInTheDocument()

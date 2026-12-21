@@ -23,6 +23,7 @@ function team(overrides: Partial<TeamDetail> = {}): TeamDetail {
     skills: ['code', 'audio'],
     members_count: 1,
     owner: ana,
+    event: { id: 'jam-1', name: 'Jam de Verão' },
     created_at: '2026-12-21T12:00:00Z',
     members: [ownerMember],
     membership: null,

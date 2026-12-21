@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Clock, Crown, LogOut, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { JamLink } from '@/components/jams/jam-link'
 import { SkillList } from '@/components/skills'
 import { ClosedBadge } from '@/components/teams/closed-badge'
 import { TeamForm } from '@/components/teams/team-form'
@@ -50,6 +51,9 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
     return (
       <div>
         <h2 className="sr-only">{team.name}</h2>
+        <p className="mb-4">
+          <JamLink jam={team.event} />
+        </p>
         <TeamForm
           key={team.id}
           team={team}
@@ -67,7 +71,7 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
               onConfirm={() =>
                 run(async () => {
                   await deleteTeam.mutateAsync()
-                  await navigate({ to: '/' })
+                  await navigate({ to: '/', search: { jam: team.event.id } })
                   queryClient.removeQueries({ queryKey: ['teams', team.id] })
                 }, 'Time excluído.')
               }
@@ -154,6 +158,9 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
         <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/70">
           <Crown className="size-4 text-primary-dark" aria-hidden />
           {team.owner.name}
+        </p>
+        <p className="mt-1">
+          <JamLink jam={team.event} />
         </p>
       </div>
 

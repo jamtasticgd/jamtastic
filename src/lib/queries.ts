@@ -4,6 +4,7 @@ import { useIsAuthenticated } from './auth'
 import type {
   Account,
   AccountInput,
+  JamEvent,
   Membership,
   MyTeam,
   Skill,
@@ -18,10 +19,17 @@ export const skillsQuery = queryOptions({
   staleTime: Infinity,
 })
 
-export const teamsQuery = queryOptions({
-  queryKey: ['teams'],
-  queryFn: async () => (await api<{ teams: TeamSummary[] }>('/teams')).teams,
+export const eventsQuery = queryOptions({
+  queryKey: ['events'],
+  queryFn: async () => (await api<{ events: JamEvent[] }>('/events')).events,
 })
+
+export const eventTeamsQuery = (eventId: string) =>
+  queryOptions({
+    queryKey: ['teams', 'event', eventId],
+    queryFn: async () =>
+      (await api<{ teams: TeamSummary[] }>(`/events/${encodeURIComponent(eventId)}/teams`)).teams,
+  })
 
 export const myTeamsQuery = queryOptions({
   queryKey: ['teams', 'mine'],
@@ -65,20 +73,27 @@ export function useChangePassword() {
   })
 }
 
+/** Refreshes every list a team shows up in, and the jams' team counts. */
+function invalidateTeamLists(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: ['teams', 'event'] })
+  void qc.invalidateQueries({ queryKey: myTeamsQuery.queryKey })
+  void qc.invalidateQueries({ queryKey: eventsQuery.queryKey })
+}
+
+/** Creates a team in `eventId`, or updates team `id`. */
 export function useSaveTeam(id?: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (team: TeamInput) =>
-      (
-        await api<{ team: TeamDetail }>(id ? `/teams/${id}` : '/teams', {
-          method: id ? 'PATCH' : 'POST',
-          body: { team },
-        })
-      ).team,
+    mutationFn: async ({ team, eventId }: { team: TeamInput; eventId?: string }) => {
+      if (!id && !eventId) throw new Error('A new team needs the jam it belongs to.')
+      const path = id ? `/teams/${id}` : `/events/${encodeURIComponent(eventId ?? '')}/teams`
+      return (
+        await api<{ team: TeamDetail }>(path, { method: id ? 'PATCH' : 'POST', body: { team } })
+      ).team
+    },
     onSuccess: (team) => {
       qc.setQueryData(['teams', team.id], team)
-      void qc.invalidateQueries({ queryKey: ['teams'], exact: true })
-      void qc.invalidateQueries({ queryKey: myTeamsQuery.queryKey })
+      invalidateTeamLists(qc)
     },
   })
 }
@@ -87,10 +102,7 @@ export function useDeleteTeam(id: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: () => api(`/teams/${id}`, { method: 'DELETE' }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['teams'], exact: true })
-      void qc.invalidateQueries({ queryKey: myTeamsQuery.queryKey })
-    },
+    onSuccess: () => invalidateTeamLists(qc),
   })
 }
 
