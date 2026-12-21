@@ -12,7 +12,14 @@ export function excerpt(text: string, max = 140) {
 
 /** Only allow same-origin paths as post-login redirect targets. */
 export function safeRedirect(target: unknown, fallback = '/') {
-  return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//')
-    ? target
-    : fallback
+  if (typeof target !== 'string' || !target.startsWith('/') || target.includes('\\')) {
+    return fallback
+  }
+  try {
+    const origin = window.location.origin
+    const url = new URL(target, origin)
+    return url.origin === origin ? url.pathname + url.search + url.hash : fallback
+  } catch {
+    return fallback
+  }
 }
