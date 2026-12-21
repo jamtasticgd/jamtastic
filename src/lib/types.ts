@@ -19,6 +19,22 @@ export interface Owner {
   name: string
 }
 
+/** A game jam. Every team belongs to one. */
+export interface JamEvent {
+  id: string
+  name: string
+  description: string | null
+  theme: string | null
+  starts_at: string
+  ends_at: string
+  teams_count: number
+}
+
+export interface JamRef {
+  id: string
+  name: string
+}
+
 export interface TeamSummary {
   id: string
   name: string
@@ -28,6 +44,7 @@ export interface TeamSummary {
   skills: string[]
   members_count: number
   owner: Owner
+  event: JamRef
   created_at: string
 }
 

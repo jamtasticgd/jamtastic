@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { LogOut, Plus, User, Users } from 'lucide-react'
+import { LogOut, User, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -25,11 +25,6 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           {authenticated ? (
             <>
-              <Button asChild variant="primary" size="sm">
-                <Link to="/teams/new">
-                  <Plus className="size-4" aria-hidden /> Novo time
-                </Link>
-              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button

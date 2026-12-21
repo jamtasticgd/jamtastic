@@ -14,6 +14,7 @@ const team: TeamDetail = {
   skills: [],
   members_count: 1,
   owner: { id: 'acc-1', name: 'Ana' },
+  event: { id: 'jam-1', name: 'Jam de Verão' },
   created_at: '2026-12-21T12:00:00Z',
   members: [],
   membership: { id: 'm-1', kind: 'admin', approved: true },

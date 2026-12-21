@@ -24,6 +24,8 @@ type Values = z.infer<typeof schema>
 
 interface Props {
   team?: TeamDetail
+  /** When creating: the jam the team is made for. */
+  jamId?: string
   onSaved: (team: TeamDetail) => void
   children?: ReactNode
   extraActions?: ReactNode
@@ -42,7 +44,7 @@ function Switch({ label, ...props }: { label: string } & React.ComponentProps<'i
   )
 }
 
-export function TeamForm({ team, onSaved, children, extraActions }: Props) {
+export function TeamForm({ team, jamId, onSaved, children, extraActions }: Props) {
   const save = useSaveTeam(team?.id)
   const {
     register,
@@ -63,7 +65,7 @@ export function TeamForm({ team, onSaved, children, extraActions }: Props) {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const saved = await save.mutateAsync(values)
+      const saved = await save.mutateAsync({ team: values, eventId: jamId })
       toast.success(team ? 'Time atualizado.' : 'Time criado.')
       onSaved(saved)
     } catch (error) {

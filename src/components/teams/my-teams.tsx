@@ -19,7 +19,7 @@ export function MyTeams({ teams }: { teams: MyTeam[] }) {
           empty={
             <EmptyState text="Você ainda não criou nenhum time.">
               <Button asChild size="sm">
-                <Link to="/teams/new">
+                <Link to="/">
                   <Plus className="size-4" aria-hidden /> Criar time
                 </Link>
               </Button>
@@ -75,7 +75,10 @@ function MyTeamRow({ team }: { team: MyTeam }) {
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <h3 className="font-bold break-words">{team.name}</h3>
+        <div className="w-full">
+          <h3 className="font-bold break-words">{team.name}</h3>
+          <p className="text-xs text-ink/60">{team.event.name}</p>
+        </div>
         {team.closed && <ClosedBadge />}
         {!team.membership.approved && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/30 px-3 py-1 text-sm font-medium">
