@@ -13,8 +13,12 @@ export function createQueryClient() {
     },
   })
   // Anything fetched with a different identity may be stale (membership, pending list, ...).
+  let authenticated = getTokens() !== null
   subscribeTokens(() => {
-    if (!getTokens()) client.removeQueries({ queryKey: ['me'] })
+    const now = getTokens() !== null
+    if (now === authenticated) return // routine token rotation
+    authenticated = now
+    if (!now) client.removeQueries({ queryKey: ['me'] })
     void client.invalidateQueries()
   })
   return client

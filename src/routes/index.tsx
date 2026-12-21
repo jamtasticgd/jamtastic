@@ -10,7 +10,7 @@ import { skillsQuery, teamsQuery } from '@/lib/queries'
 export const Route = createFileRoute('/')({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
-      queryClient.ensureQueryData(teamsQuery),
+      queryClient.ensureQueryData({ ...teamsQuery, revalidateIfStale: true }),
       queryClient.ensureQueryData(skillsQuery),
     ]),
   pendingComponent: PageSpinner,

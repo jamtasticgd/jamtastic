@@ -7,7 +7,10 @@ import { meQuery, skillsQuery } from '@/lib/queries'
 
 export const Route = createFileRoute('/_authed/me')({
   loader: ({ context: { queryClient } }) =>
-    Promise.all([queryClient.ensureQueryData(meQuery), queryClient.ensureQueryData(skillsQuery)]),
+    Promise.all([
+      queryClient.ensureQueryData({ ...meQuery, revalidateIfStale: true }),
+      queryClient.ensureQueryData(skillsQuery),
+    ]),
   pendingComponent: PageSpinner,
   component: function Me() {
     const { data: account } = useSuspenseQuery(meQuery)
