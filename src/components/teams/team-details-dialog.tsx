@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api'
 import { useIsAuthenticated } from '@/lib/auth'
 import { teamQuery, useJoinTeam, useRemoveMembership } from '@/lib/queries'
 import type { TeamDetail, TeamSummary } from '@/lib/types'
+import { JAM_ENDED_MEMBERS_MESSAGE, jamStatus } from '@/lib/jams'
 
 interface Props {
   teamId: string
@@ -124,6 +125,10 @@ function TeamAction({ team }: { team: TeamDetail }) {
         </Button>
       </div>
     )
+  }
+
+  if (jamStatus(team.event) === 'ended') {
+    return <p className="text-sm text-ink/70">{JAM_ENDED_MEMBERS_MESSAGE}</p>
   }
 
   if (team.closed) {

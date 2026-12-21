@@ -11,6 +11,8 @@ export function jamStatus(
   return 'running'
 }
 
+export const JAM_ENDED_MEMBERS_MESSAGE = 'Esta jam já terminou e não aceita novos membros.'
+
 export const JAM_STATUS_LABEL: Record<JamStatus, string> = {
   running: 'Acontecendo agora',
   upcoming: 'Em breve',

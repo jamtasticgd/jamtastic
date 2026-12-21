@@ -14,7 +14,12 @@ function myTeam(overrides: Partial<MyTeam> = {}): MyTeam {
     skills: ['code'],
     members_count: 2,
     owner: { id: 'acc-1', name: 'Ana' },
-    event: { id: 'jam-1', name: 'Jam de Verão' },
+    event: {
+      id: 'jam-1',
+      name: 'Jam de Verão',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: '2099-01-01T00:00:00Z',
+    },
     created_at: '2026-12-21T12:00:00Z',
     membership: { id: 'm-1', kind: 'admin', approved: true },
     ...overrides,
