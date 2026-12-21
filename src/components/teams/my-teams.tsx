@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Clock, Plus, Search, Users } from 'lucide-react'
-import { SkillList } from '@/components/skills'
+import { Clock, FileText, Plus, Search } from 'lucide-react'
 import { ClosedBadge } from '@/components/teams/closed-badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -11,34 +10,36 @@ export function MyTeams({ teams }: { teams: MyTeam[] }) {
   const joined = teams.filter((t) => t.membership.kind !== 'admin')
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="space-y-6">
       <h1 className="text-3xl font-extrabold">Meus times</h1>
-      <TeamSection
-        title="Criados por mim"
-        teams={owned}
-        empty={
-          <EmptyState text="Você ainda não criou nenhum time.">
-            <Button asChild size="sm">
-              <Link to="/teams/new">
-                <Plus className="size-4" aria-hidden /> Criar time
-              </Link>
-            </Button>
-          </EmptyState>
-        }
-      />
-      <TeamSection
-        title="Participando"
-        teams={joined}
-        empty={
-          <EmptyState text="Você ainda não participa de nenhum time.">
-            <Button asChild variant="outline" size="sm">
-              <Link to="/">
-                <Search className="size-4" aria-hidden /> Encontrar um time
-              </Link>
-            </Button>
-          </EmptyState>
-        }
-      />
+      <div className="grid gap-8 md:grid-cols-2">
+        <TeamSection
+          title="Criados por mim"
+          teams={owned}
+          empty={
+            <EmptyState text="Você ainda não criou nenhum time.">
+              <Button asChild size="sm">
+                <Link to="/teams/new">
+                  <Plus className="size-4" aria-hidden /> Criar time
+                </Link>
+              </Button>
+            </EmptyState>
+          }
+        />
+        <TeamSection
+          title="Participando"
+          teams={joined}
+          empty={
+            <EmptyState text="Você ainda não participa de nenhum time.">
+              <Button asChild variant="outline" size="sm">
+                <Link to="/">
+                  <Search className="size-4" aria-hidden /> Encontrar um time
+                </Link>
+              </Button>
+            </EmptyState>
+          }
+        />
+      </div>
     </div>
   )
 }
@@ -72,27 +73,21 @@ function TeamSection({
 
 function MyTeamRow({ team }: { team: MyTeam }) {
   return (
-    <Card className="relative flex flex-wrap items-center justify-between gap-4 transition-shadow hover:shadow-md">
-      <div className="space-y-2">
-        <h3 className="text-lg font-bold">
-          <Link to="/teams/$id" params={{ id: team.id }} className="after:absolute after:inset-0">
-            {team.name}
-          </Link>
-        </h3>
-        <p className="flex items-center gap-1.5 text-sm text-ink/70">
-          <Users className="size-4" aria-hidden />
-          {team.members_count} {team.members_count === 1 ? 'membro' : 'membros'}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
+    <Card className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <h3 className="font-bold break-words">{team.name}</h3>
         {team.closed && <ClosedBadge />}
         {!team.membership.approved && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/30 px-3 py-1 text-sm font-medium">
             <Clock className="size-4" aria-hidden /> Aguardando aprovação
           </span>
         )}
-        <SkillList skills={team.skills} />
       </div>
+      <Button asChild size="sm">
+        <Link to="/teams/$id" params={{ id: team.id }} aria-label={`Visualizar ${team.name}`}>
+          <FileText className="size-4" aria-hidden /> Visualizar
+        </Link>
+      </Button>
     </Card>
   )
 }

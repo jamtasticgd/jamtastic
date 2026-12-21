@@ -42,7 +42,7 @@ describe('MyTeams', () => {
 
     const owned = await screen.findByRole('region', { name: 'Criados por mim' })
     const joined = screen.getByRole('region', { name: 'Participando' })
-    expect(within(owned).getByRole('link', { name: 'Pixel Pirates' })).toHaveAttribute(
+    expect(within(owned).getByRole('link', { name: 'Visualizar Pixel Pirates' })).toHaveAttribute(
       'href',
       '/teams/t-1',
     )
@@ -50,8 +50,8 @@ describe('MyTeams', () => {
     expect(
       within(joined)
         .getAllByRole('link')
-        .map((a) => a.textContent),
-    ).toEqual(['Bardos do Byte', 'Lua de Papel'])
+        .map((a) => a.getAttribute('aria-label')),
+    ).toEqual(['Visualizar Bardos do Byte', 'Visualizar Lua de Papel'])
     expect(within(joined).getAllByText('Aguardando aprovação')).toHaveLength(1)
   })
 

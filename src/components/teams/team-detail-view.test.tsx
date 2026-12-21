@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { setTokens } from '@/lib/tokens'
@@ -38,7 +38,7 @@ describe('TeamDetailView', () => {
     expect(await screen.findByRole('heading', { name: 'Pixel Pirates' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Entre' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Participar/ })).not.toBeInTheDocument()
-    expect(screen.queryByText('Pedidos pendentes')).not.toBeInTheDocument()
+    expect(screen.queryByText('Solicitações')).not.toBeInTheDocument()
   })
 
   it('logged in non-member: joins the team', async () => {
@@ -113,11 +113,15 @@ describe('TeamDetailView', () => {
       />,
     )
     await userEvent.click(await screen.findByRole('button', { name: /Sair do time/ }))
+    expect(left).toBe(false)
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Sair do time', hidden: false }),
+    )
     await waitFor(() => expect(left).toBe(true))
-    expect(screen.queryByText('Pedidos pendentes')).not.toBeInTheDocument()
+    expect(screen.queryByText('Solicitações')).not.toBeInTheDocument()
   })
 
-  it('owner: sees pending members and can approve, reject and edit', async () => {
+  it('owner: edits on the team screen and approves or rejects requests', async () => {
     login()
     const approved: string[] = []
     const removed: string[] = []
@@ -142,19 +146,82 @@ describe('TeamDetailView', () => {
         })}
       />,
     )
-    expect(await screen.findByText('Você é o dono deste time.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Editar/ })).toHaveAttribute('href', '/teams/t-1/edit')
+    expect(await screen.findByLabelText('Meu time se chama')).toHaveValue('Pixel Pirates')
+    expect(screen.queryByRole('link', { name: /Editar/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Excluir/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Atualizar/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Participar/ })).not.toBeInTheDocument()
 
-    const pending = screen.getByText('Pedidos pendentes').closest('div')!
-    expect(within(pending).getByText('Bia')).toBeInTheDocument()
+    expect(screen.getByText('Solicitações')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Aprovar Bia' }))
     await userEvent.click(screen.getByRole('button', { name: 'Rejeitar Caio' }))
     await waitFor(() => {
       expect(approved).toEqual(['m-2'])
       expect(removed).toEqual(['m-3'])
     })
+  })
+
+  it('owner: hides requests when there are none', async () => {
+    login()
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          membership: { id: 'm-1', kind: 'admin', approved: true },
+          pending_members: [],
+        })}
+      />,
+    )
+    expect(await screen.findByText('Membros')).toBeInTheDocument()
+    expect(screen.queryByText('Solicitações')).not.toBeInTheDocument()
+  })
+
+  it('owner: saves changes, including closing the team', async () => {
+    login()
+    let body: { team: Record<string, unknown> } | undefined
+    server.use(
+      http.patch(`${API}/teams/t-1`, async ({ request }) => {
+        body = (await request.json()) as { team: Record<string, unknown> }
+        return HttpResponse.json({ team: team({ ...body.team, membership: null }) })
+      }),
+    )
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          membership: { id: 'm-1', kind: 'admin', approved: true },
+          pending_members: [],
+        })}
+      />,
+    )
+    const name = await screen.findByLabelText('Meu time se chama')
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Novo nome')
+    await userEvent.click(screen.getByRole('switch', { name: 'Time fechado' }))
+    await userEvent.click(screen.getByRole('button', { name: /Atualizar/ }))
+    await waitFor(() => expect(body).toBeDefined())
+    expect(body?.team).toMatchObject({ name: 'Novo nome', closed: true, skills: ['code', 'audio'] })
+  })
+
+  it('owner: deleting the team asks for confirmation', async () => {
+    login()
+    let deleted = false
+    server.use(
+      http.delete(`${API}/teams/t-1`, () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          membership: { id: 'm-1', kind: 'admin', approved: true },
+          pending_members: [],
+        })}
+      />,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: /Excluir/ }))
+    expect(deleted).toBe(false)
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir time' }))
+    await waitFor(() => expect(deleted).toBe(true))
   })
 
   it('owner: removing a member asks for confirmation', async () => {

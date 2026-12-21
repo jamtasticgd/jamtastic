@@ -29,6 +29,6 @@ describe('TeamCreated', () => {
     expect(screen.getByLabelText('Convide pessoas para seu time com o link')).toHaveValue(link)
     await user.click(screen.getByRole('button', { name: /Copiar link/ }))
     await waitFor(async () => expect(await navigator.clipboard.readText()).toBe(link))
-    expect(screen.getByRole('link', { name: 'Ver meu time' })).toHaveAttribute('href', '/teams/t-1')
+    expect(screen.getByRole('link', { name: 'Ok!' })).toHaveAttribute('href', '/teams/t-1')
   })
 })

@@ -10,10 +10,9 @@ export const Route = createFileRoute('/resend-verification')({
     return (
       <EmailRequestForm
         defaultEmail={email}
-        title="Reenviar verificação"
+        title="Não recebeu instruções de confirmação?"
         description="Informe o e-mail do cadastro e enviaremos um novo link."
         endpoint="/auth/verify-account-resend"
-        submitLabel="Reenviar e-mail"
         successMessage="Se o e-mail estiver cadastrado, você receberá um novo link de verificação."
       />
     )

@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { SkillPicker } from '@/components/skills'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { FormField } from '@/components/ui/form-field'
 import { Input, Textarea } from '@/components/ui/input'
+import { Check } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
 import { applyApiError } from '@/lib/forms'
 import { useSaveTeam } from '@/lib/queries'
@@ -24,9 +25,24 @@ type Values = z.infer<typeof schema>
 interface Props {
   team?: TeamDetail
   onSaved: (team: TeamDetail) => void
+  children?: ReactNode
+  extraActions?: ReactNode
 }
 
-export function TeamForm({ team, onSaved }: Props) {
+function Switch({ label, ...props }: { label: string } & React.ComponentProps<'input'>) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 text-sm">
+      <input type="checkbox" role="switch" className="peer sr-only" {...props} />
+      <span
+        aria-hidden
+        className="relative h-7 w-12 shrink-0 rounded-full bg-ink/25 transition-colors peer-checked:bg-secondary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-secondary after:absolute after:top-0.5 after:left-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+      />
+      {label}
+    </label>
+  )
+}
+
+export function TeamForm({ team, onSaved, children, extraActions }: Props) {
   const save = useSaveTeam(team?.id)
   const {
     register,
@@ -39,7 +55,7 @@ export function TeamForm({ team, onSaved }: Props) {
     defaultValues: {
       name: team?.name ?? '',
       description: team?.description ?? '',
-      approve_new_members: team?.approve_new_members ?? false,
+      approve_new_members: team?.approve_new_members ?? true,
       closed: team?.closed ?? false,
       skills: team?.skills ?? [],
     },
@@ -63,63 +79,58 @@ export function TeamForm({ team, onSaved }: Props) {
   })
 
   return (
-    <Card className="mx-auto max-w-2xl space-y-5 p-8">
-      <h1 className="text-2xl font-extrabold">{team ? 'Editar time' : 'Novo time'}</h1>
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <FormField label="Nome" error={errors.name}>
-          <Input {...register('name')} />
-        </FormField>
-        <FormField label="Descrição" error={errors.description}>
-          <Textarea {...register('description')} />
-        </FormField>
-        <label className="flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 accent-secondary"
-            {...register('approve_new_members')}
-          />
-          <span>
-            <span className="font-medium">Aprovar novos membros</span>
-            <span className="block text-ink/60">
-              Quem pedir para entrar ficará pendente até você aprovar.
-            </span>
-          </span>
-        </label>
-        {team && (
-          <label className="flex items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-secondary"
-              {...register('closed')}
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <FormField label="Meu time se chama" error={errors.name}>
+        <Input placeholder="Dê um nome que seja a cara de vocês!" {...register('name')} />
+      </FormField>
+      <FormField label="Pretendemos fazer" error={errors.description}>
+        <Textarea
+          rows={7}
+          placeholder="Descreva a ideia do jogo (se possuir), quais ferramentas vão utilizar, a experiência do time, etc..."
+          {...register('description')}
+        />
+      </FormField>
+      <div className="space-y-2">
+        <p className="text-sm font-medium">E por isso procuramos pessoas com habilidades em</p>
+        <Controller
+          control={control}
+          name="skills"
+          render={({ field }) => (
+            <SkillPicker
+              label="Habilidades procuradas"
+              value={field.value}
+              onChange={field.onChange}
             />
-            <span>
-              <span className="font-medium">Time fechado</span>
-              <span className="block text-ink/60">
-                Ninguém novo pode pedir para entrar, e o time aparece no fim da lista. Pedidos já
-                feitos continuam esperando sua resposta.
-              </span>
-            </span>
-          </label>
+          )}
+        />
+      </div>
+      <div className="space-y-3">
+        <Switch
+          label="Eu gostaria de aprovar as pessoas que entram no meu time"
+          {...register('approve_new_members')}
+        />
+        {team && (
+          <div>
+            <Switch label="Time fechado" {...register('closed')} />
+            <p className="mt-1 ml-15 text-xs text-ink/60">
+              Ninguém novo pode pedir para entrar, e o time aparece no fim da lista. Pedidos já
+              feitos continuam esperando sua resposta.
+            </p>
+          </div>
         )}
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium">Procurando</p>
-          <Controller
-            control={control}
-            name="skills"
-            render={({ field }) => (
-              <SkillPicker
-                label="Habilidades procuradas"
-                value={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
-        </div>
+      </div>
+      {children}
+      <div className="flex justify-end gap-2">
+        {extraActions}
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending && <Spinner className="size-4" />}
-          {team ? 'Salvar' : 'Criar time'}
+          {save.isPending ? (
+            <Spinner className="size-4" />
+          ) : (
+            <Check className="size-4" aria-hidden />
+          )}
+          {team ? 'Atualizar' : 'Criar meu time!'}
         </Button>
-      </form>
-    </Card>
+      </div>
+    </form>
   )
 }

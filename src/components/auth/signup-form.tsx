@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
-import { MailCheck } from 'lucide-react'
+import { Check, MailCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -76,7 +76,7 @@ export function SignupForm() {
         title="Confirme seu e-mail"
         footer={
           <Link to="/resend-verification" className="font-medium text-secondary hover:underline">
-            Não recebeu? Reenviar e-mail
+            Não recebeu instruções de confirmação?
           </Link>
         }
       >
@@ -93,8 +93,7 @@ export function SignupForm() {
 
   return (
     <AuthCard
-      title="Criar conta"
-      description="Monte ou entre em um time para a próxima game jam."
+      title="Cadastro"
       footer={
         <p>
           Já tem conta?{' '}
@@ -111,29 +110,39 @@ export function SignupForm() {
         <FormField label="E-mail" error={errors.email}>
           <Input type="email" autoComplete="email" {...register('email')} />
         </FormField>
+        <FormField label="Username no Telegram" error={errors.telegram}>
+          <Input placeholder="seu_usuario" {...register('telegram')} />
+        </FormField>
         <FormField label="Senha" error={errors.password} hint="Mínimo de 8 caracteres.">
           <Input type="password" autoComplete="new-password" {...register('password')} />
         </FormField>
-        <FormField label="Confirmar senha" error={errors.confirmation}>
+        <FormField label="Confirme sua senha" error={errors.confirmation}>
           <Input type="password" autoComplete="new-password" {...register('confirmation')} />
         </FormField>
-        <FormField label="Telegram (opcional)" error={errors.telegram}>
-          <Input placeholder="seu_usuario" {...register('telegram')} />
-        </FormField>
         <div className="space-y-1.5">
-          <p className="text-sm font-medium">Suas habilidades</p>
+          <p className="text-sm font-medium">Tenho habilidades com</p>
           <Controller
             control={control}
             name="skills"
             render={({ field }) => (
-              <SkillPicker label="Suas habilidades" value={field.value} onChange={field.onChange} />
+              <SkillPicker
+                label="Tenho habilidades com"
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
           />
         </div>
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting && <Spinner className="size-4" />}
-          Criar conta
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <Spinner className="size-4" />
+            ) : (
+              <Check className="size-4" aria-hidden />
+            )}
+            Cadastrar
+          </Button>
+        </div>
       </form>
     </AuthCard>
   )

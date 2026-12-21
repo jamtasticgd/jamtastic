@@ -1,43 +1,70 @@
 import { Link } from '@tanstack/react-router'
-import { Crown, Users } from 'lucide-react'
-import { ClosedBadge } from '@/components/teams/closed-badge'
-import { Card } from '@/components/ui/card'
+import { FileText, User, UserX } from 'lucide-react'
 import { SkillList } from '@/components/skills'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { cn, excerpt } from '@/lib/utils'
 import type { TeamSummary } from '@/lib/types'
 
+const MAX_AVATARS = 6
+
 export function TeamCard({ team }: { team: TeamSummary }) {
+  const extra = team.members_count - MAX_AVATARS
   return (
-    <Card
-      className={cn(
-        'relative flex flex-col gap-3 transition-shadow hover:shadow-md',
-        team.closed && 'bg-ink/5',
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="text-lg font-bold">
-          <Link to="/teams/$id" params={{ id: team.id }} className="after:absolute after:inset-0">
-            {team.name}
-          </Link>
-        </h2>
-        {team.closed && <ClosedBadge />}
-      </div>
+    <Card className={cn('flex h-full flex-col gap-3', team.closed && 'bg-ink/5')}>
+      <h2 className="text-lg font-bold">{team.name}</h2>
       <p className="flex-1 text-sm text-ink/70">{excerpt(team.description)}</p>
       <div>
-        <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink/50 uppercase">
-          Procurando
+        <h3 className="mb-1.5 text-sm font-bold">Membros</h3>
+        <p
+          className="flex items-center gap-1.5"
+          aria-label={`${team.members_count} ${team.members_count === 1 ? 'membro' : 'membros'}`}
+        >
+          {Array.from({ length: Math.min(team.members_count, MAX_AVATARS) }, (_, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="flex size-8 items-center justify-center rounded-full bg-secondary/15 text-secondary"
+            >
+              <User className="size-4" />
+            </span>
+          ))}
+          {extra > 0 && (
+            <span aria-hidden className="text-sm font-medium text-ink/60">
+              +{extra}
+            </span>
+          )}
         </p>
-        <SkillList skills={team.skills} empty="Nenhuma habilidade específica" />
       </div>
-      <div className="flex items-center justify-between text-sm text-ink/70">
-        <span className="flex items-center gap-1.5">
-          <Users className="size-4" aria-hidden />
-          {team.members_count} {team.members_count === 1 ? 'membro' : 'membros'}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Crown className="size-4 text-primary-dark" aria-hidden />
-          {team.owner.name}
-        </span>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          {!team.closed && (
+            <>
+              <h3 className="mb-1.5 text-sm font-bold">Procurando</h3>
+              <SkillList skills={team.skills} empty="Qualquer habilidade" />
+            </>
+          )}
+        </div>
+        <Button asChild variant={team.closed ? 'danger' : 'primary'} size="sm">
+          <Link
+            to="/"
+            search={{ team: team.id }}
+            mask={{ to: '/teams/$id', params: { id: team.id }, unmaskOnReload: true }}
+            resetScroll={false}
+            state={(prev) => ({ ...prev, fromBoard: true })}
+            aria-label={`${team.closed ? 'Fechado' : 'Detalhes'}: ${team.name}`}
+          >
+            {team.closed ? (
+              <>
+                <UserX className="size-4" aria-hidden /> Fechado
+              </>
+            ) : (
+              <>
+                <FileText className="size-4" aria-hidden /> Detalhes
+              </>
+            )}
+          </Link>
+        </Button>
       </div>
     </Card>
   )
