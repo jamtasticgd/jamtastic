@@ -48,6 +48,25 @@ describe('LoginForm', () => {
   })
 })
 
+describe('LoginForm unverified account', () => {
+  it('shows the message with a resend link carrying the email', async () => {
+    server.use(
+      http.post(`${API}/auth/login`, () =>
+        HttpResponse.json({ error: 'Conta não verificada' }, { status: 403 }),
+      ),
+    )
+    renderWithRouter(<LoginForm />)
+    await userEvent.type(await screen.findByLabelText('E-mail'), 'ana@example.com')
+    await userEvent.type(screen.getByLabelText('Senha'), 'secret123')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByText(/Conta não verificada/)).toBeInTheDocument()
+    const links = screen.getAllByRole('link', { name: 'Reenviar e-mail de verificação' })
+    expect(links.some((l) => l.getAttribute('href')?.includes('email=ana%40example.com'))).toBe(
+      true,
+    )
+  })
+})
+
 describe('SignupForm', () => {
   it('rejects short passwords client-side', async () => {
     renderWithRouter(<SignupForm />)

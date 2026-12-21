@@ -22,6 +22,7 @@ interface Props {
   endpoint: string
   submitLabel: string
   successMessage: string
+  defaultEmail?: string
 }
 
 /** Shared by "resend verification" and "forgot password": both just post an email. */
@@ -31,6 +32,7 @@ export function EmailRequestForm({
   endpoint,
   submitLabel,
   successMessage,
+  defaultEmail,
 }: Props) {
   const [done, setDone] = useState(false)
   const {
@@ -38,7 +40,10 @@ export function EmailRequestForm({
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(schema) })
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: defaultEmail ?? '' },
+  })
 
   const onSubmit = handleSubmit(async ({ email }) => {
     try {
