@@ -18,7 +18,10 @@ export function createQueryClient() {
     const now = getTokens() !== null
     if (now === authenticated) return // routine token rotation
     authenticated = now
-    if (!now) client.removeQueries({ queryKey: ['me'] })
+    if (!now) {
+      client.removeQueries({ queryKey: ['me'] })
+      client.removeQueries({ queryKey: ['teams', 'mine'] })
+    }
     void client.invalidateQueries()
   })
   return client

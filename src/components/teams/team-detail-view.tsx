@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Clock, Crown, LogOut, Pencil, Trash2, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { SkillList } from '@/components/skills'
+import { ClosedBadge } from '@/components/teams/closed-badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -48,7 +49,10 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
       <Card className="space-y-4 p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold">{team.name}</h1>
+            <h1 className="flex flex-wrap items-center gap-3 text-3xl font-extrabold">
+              {team.name}
+              {team.closed && <ClosedBadge />}
+            </h1>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/70">
               <Crown className="size-4 text-primary-dark" aria-hidden />
               {team.owner.name}
@@ -93,7 +97,12 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
         </section>
 
         <div data-testid="team-actions" className="border-t border-ink/10 pt-4">
-          {!authenticated && (
+          {team.closed && !membership && (
+            <p className="text-sm text-ink/70">
+              Este time está fechado e não aceita novos membros.
+            </p>
+          )}
+          {!authenticated && !team.closed && (
             <p className="text-sm">
               <Link
                 to="/login"
@@ -108,7 +117,7 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
           {authenticated && isOwner && (
             <p className="text-sm text-ink/70">Você é o dono deste time.</p>
           )}
-          {authenticated && !isOwner && !membership && (
+          {authenticated && !isOwner && !membership && !team.closed && (
             <Button
               disabled={join.isPending}
               onClick={() =>

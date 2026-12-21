@@ -1,0 +1,34 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import type { TeamDetail } from '@/lib/types'
+import { renderWithRouter } from '@/test/render'
+import { TeamCreated } from './team-created'
+
+const team: TeamDetail = {
+  id: 't-1',
+  name: 'Pixel Pirates',
+  description: 'Um time de piratas.',
+  approve_new_members: true,
+  closed: false,
+  skills: [],
+  members_count: 1,
+  owner: { id: 'acc-1', name: 'Ana' },
+  created_at: '2026-12-21T12:00:00Z',
+  members: [],
+  membership: { id: 'm-1', kind: 'admin', approved: true },
+}
+
+describe('TeamCreated', () => {
+  it('shows the invite link, copies it and links to the team', async () => {
+    const user = userEvent.setup()
+    renderWithRouter(<TeamCreated team={team} />)
+    const link = `${window.location.origin}/teams/t-1`
+
+    expect(await screen.findByRole('heading', { name: 'Seu time foi criado!' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Convide pessoas para seu time com o link')).toHaveValue(link)
+    await user.click(screen.getByRole('button', { name: /Copiar link/ }))
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toBe(link))
+    expect(screen.getByRole('link', { name: 'Ver meu time' })).toHaveAttribute('href', '/teams/t-1')
+  })
+})

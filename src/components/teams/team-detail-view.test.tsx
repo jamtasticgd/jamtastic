@@ -19,6 +19,7 @@ function team(overrides: Partial<TeamDetail> = {}): TeamDetail {
     name: 'Pixel Pirates',
     description: 'Um time de piratas.',
     approve_new_members: true,
+    closed: false,
     skills: ['code', 'audio'],
     members_count: 1,
     owner: ana,
@@ -55,6 +56,24 @@ describe('TeamDetailView', () => {
     renderWithRouter(<TeamDetailView team={team()} />)
     await userEvent.click(await screen.findByRole('button', { name: /Participar do time/ }))
     await waitFor(() => expect(joined).toBe(true))
+  })
+
+  it('closed team: logged in non-member sees it is closed and cannot join', async () => {
+    login()
+    renderWithRouter(<TeamDetailView team={team({ closed: true })} />)
+    expect(await screen.findByText('Fechado')).toBeInTheDocument()
+    expect(
+      screen.getByText('Este time está fechado e não aceita novos membros.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Participar/ })).not.toBeInTheDocument()
+  })
+
+  it('closed team: a pending member can still cancel the request', async () => {
+    login()
+    const membership: Membership = { id: 'm-9', kind: 'member', approved: false }
+    renderWithRouter(<TeamDetailView team={team({ closed: true, membership })} />)
+    expect(await screen.findByText('Aguardando aprovação')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancelar pedido' })).toBeInTheDocument()
   })
 
   it('pending member: shows waiting state and can cancel the request', async () => {
