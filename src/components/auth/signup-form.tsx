@@ -15,13 +15,19 @@ import { applyApiError } from '@/lib/forms'
 import { AuthCard } from './auth-card'
 import { emailSchema, passwordSchema } from './schemas'
 
-const schema = z.object({
-  name: z.string().trim().min(1, 'Informe seu nome'),
-  email: emailSchema,
-  password: passwordSchema,
-  telegram: z.string().trim().optional(),
-  skills: z.array(z.string()),
-})
+const schema = z
+  .object({
+    name: z.string().trim().min(1, 'Informe seu nome'),
+    email: emailSchema,
+    password: passwordSchema,
+    confirmation: z.string(),
+    telegram: z.string().trim().optional(),
+    skills: z.array(z.string()),
+  })
+  .refine((v) => v.password === v.confirmation, {
+    path: ['confirmation'],
+    message: 'As senhas não conferem',
+  })
 type Values = z.infer<typeof schema>
 
 export function SignupForm() {
@@ -34,17 +40,24 @@ export function SignupForm() {
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', password: '', telegram: '', skills: [] },
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+      confirmation: '',
+      telegram: '',
+      skills: [],
+    },
   })
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async ({ name, email, password, telegram, skills }) => {
     try {
       await api('/auth/create-account', {
         method: 'POST',
         anonymous: true,
-        body: { ...values, telegram: values.telegram || undefined },
+        body: { name, email, password, telegram: telegram || undefined, skills },
       })
-      setSentTo(values.email)
+      setSentTo(email)
     } catch (error) {
       const message = applyApiError(error, setError, [
         'name',
@@ -100,6 +113,9 @@ export function SignupForm() {
         </FormField>
         <FormField label="Senha" error={errors.password} hint="Mínimo de 8 caracteres.">
           <Input type="password" autoComplete="new-password" {...register('password')} />
+        </FormField>
+        <FormField label="Confirmar senha" error={errors.confirmation}>
+          <Input type="password" autoComplete="new-password" {...register('confirmation')} />
         </FormField>
         <FormField label="Telegram (opcional)" error={errors.telegram}>
           <Input placeholder="seu_usuario" {...register('telegram')} />

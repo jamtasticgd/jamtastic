@@ -79,6 +79,16 @@ describe('SignupForm', () => {
     ).toBeInTheDocument()
   })
 
+  it('rejects a confirmation that does not match the password', async () => {
+    renderWithRouter(<SignupForm />)
+    await userEvent.type(await screen.findByLabelText('Nome'), 'Ana')
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com')
+    await userEvent.type(screen.getByLabelText('Senha'), 'secret123')
+    await userEvent.type(screen.getByLabelText('Confirmar senha'), 'secret124')
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    expect(await screen.findByText('As senhas não conferem')).toBeInTheDocument()
+  })
+
   it('posts the account with selected skills and shows the confirmation', async () => {
     let body: unknown
     server.use(
@@ -91,6 +101,7 @@ describe('SignupForm', () => {
     await userEvent.type(await screen.findByLabelText('Nome'), 'Ana')
     await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com')
     await userEvent.type(screen.getByLabelText('Senha'), 'secret123')
+    await userEvent.type(screen.getByLabelText('Confirmar senha'), 'secret123')
     await userEvent.click(await screen.findByRole('button', { name: /Programação/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
     expect(await screen.findByText('Confirme seu e-mail')).toBeInTheDocument()
@@ -115,6 +126,7 @@ describe('SignupForm', () => {
     await userEvent.type(await screen.findByLabelText('Nome'), 'Ana')
     await userEvent.type(screen.getByLabelText('E-mail'), 'ana@example.com')
     await userEvent.type(screen.getByLabelText('Senha'), 'secret123')
+    await userEvent.type(screen.getByLabelText('Confirmar senha'), 'secret123')
     await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
     await waitFor(() => expect(screen.getByText('já está em uso')).toBeInTheDocument())
   })
