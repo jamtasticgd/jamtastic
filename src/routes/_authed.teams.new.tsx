@@ -6,6 +6,10 @@ export const Route = createFileRoute('/_authed/teams/new')({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(skillsQuery),
   component: function NewTeam() {
     const navigate = useNavigate()
-    return <TeamForm onSaved={(team) => navigate({ to: '/teams/$id', params: { id: team.id } })} />
+    return (
+      <TeamForm
+        onSaved={(team) => navigate({ to: '/teams/$id/created', params: { id: team.id } })}
+      />
+    )
   },
 })

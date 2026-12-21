@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown, LogOut, Plus, User } from 'lucide-react'
+import { ChevronDown, LogOut, Plus, User, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -43,6 +43,9 @@ export function Navbar() {
                   {me && <DropdownMenuLabel>{me.email}</DropdownMenuLabel>}
                   <DropdownMenuItem onSelect={() => navigate({ to: '/me' })}>
                     <User className="size-4" aria-hidden /> Meu perfil
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate({ to: '/me/teams' })}>
+                    <Users className="size-4" aria-hidden /> Meus times
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem

@@ -16,6 +16,7 @@ const schema = z.object({
   name: z.string().trim().min(1, 'Informe o nome do time'),
   description: z.string().trim().min(1, 'Descreva o time'),
   approve_new_members: z.boolean(),
+  closed: z.boolean(),
   skills: z.array(z.string()),
 })
 type Values = z.infer<typeof schema>
@@ -39,6 +40,7 @@ export function TeamForm({ team, onSaved }: Props) {
       name: team?.name ?? '',
       description: team?.description ?? '',
       approve_new_members: team?.approve_new_members ?? false,
+      closed: team?.closed ?? false,
       skills: team?.skills ?? [],
     },
   })
@@ -53,6 +55,7 @@ export function TeamForm({ team, onSaved }: Props) {
         'name',
         'description',
         'approve_new_members',
+        'closed',
         'skills',
       ])
       if (message) toast.error(message)
@@ -82,6 +85,22 @@ export function TeamForm({ team, onSaved }: Props) {
             </span>
           </span>
         </label>
+        {team && (
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-secondary"
+              {...register('closed')}
+            />
+            <span>
+              <span className="font-medium">Time fechado</span>
+              <span className="block text-ink/60">
+                Ninguém novo pode pedir para entrar, e o time aparece no fim da lista. Pedidos já
+                feitos continuam esperando sua resposta.
+              </span>
+            </span>
+          </label>
+        )}
         <div className="space-y-1.5">
           <p className="text-sm font-medium">Procurando</p>
           <Controller

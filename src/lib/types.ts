@@ -24,6 +24,7 @@ export interface TeamSummary {
   name: string
   description: string
   approve_new_members: boolean
+  closed: boolean
   skills: string[]
   members_count: number
   owner: Owner
@@ -47,10 +48,16 @@ export interface TeamDetail extends TeamSummary {
   membership: Membership | null
 }
 
+/** A team from `GET /me/teams`, with the current account's membership in it. */
+export interface MyTeam extends TeamSummary {
+  membership: Membership
+}
+
 export interface TeamInput {
   name: string
   description: string
   approve_new_members: boolean
+  closed: boolean
   skills: string[]
 }
 

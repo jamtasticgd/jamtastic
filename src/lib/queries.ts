@@ -5,6 +5,7 @@ import type {
   Account,
   AccountInput,
   Membership,
+  MyTeam,
   Skill,
   TeamDetail,
   TeamInput,
@@ -20,6 +21,11 @@ export const skillsQuery = queryOptions({
 export const teamsQuery = queryOptions({
   queryKey: ['teams'],
   queryFn: async () => (await api<{ teams: TeamSummary[] }>('/teams')).teams,
+})
+
+export const myTeamsQuery = queryOptions({
+  queryKey: ['teams', 'mine'],
+  queryFn: async () => (await api<{ teams: MyTeam[] }>('/me/teams')).teams,
 })
 
 export const teamQuery = (id: string) =>
@@ -72,6 +78,7 @@ export function useSaveTeam(id?: string) {
     onSuccess: (team) => {
       qc.setQueryData(['teams', team.id], team)
       void qc.invalidateQueries({ queryKey: ['teams'], exact: true })
+      void qc.invalidateQueries({ queryKey: myTeamsQuery.queryKey })
     },
   })
 }
@@ -82,6 +89,7 @@ export function useDeleteTeam(id: string) {
     mutationFn: () => api(`/teams/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['teams'], exact: true })
+      void qc.invalidateQueries({ queryKey: myTeamsQuery.queryKey })
     },
   })
 }
