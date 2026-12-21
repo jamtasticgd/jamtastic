@@ -81,7 +81,6 @@ export function useDeleteTeam(id: string) {
   return useMutation({
     mutationFn: () => api(`/teams/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
-      qc.removeQueries({ queryKey: ['teams', id] })
       void qc.invalidateQueries({ queryKey: ['teams'], exact: true })
     },
   })

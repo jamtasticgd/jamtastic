@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Clock, Crown, LogOut, Pencil, Trash2, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -22,6 +23,7 @@ function errorMessage(error: unknown) {
 export function TeamDetailView({ team }: { team: TeamDetail }) {
   const authenticated = useIsAuthenticated()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const join = useJoinTeam(team.id)
   const remove = useRemoveMembership(team.id)
   const approve = useApproveMembership(team.id)
@@ -72,6 +74,8 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
                   run(async () => {
                     await deleteTeam.mutateAsync()
                     await navigate({ to: '/' })
+                    // Only drop the cache once the page is gone, to avoid a 404 refetch flash.
+                    queryClient.removeQueries({ queryKey: ['teams', team.id] })
                   }, 'Time excluído.')
                 }
               />
