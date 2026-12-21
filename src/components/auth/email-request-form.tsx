@@ -1,0 +1,80 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { FormField } from '@/components/ui/form-field'
+import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
+import { api } from '@/lib/api'
+import { applyApiError } from '@/lib/forms'
+import { AuthCard } from './auth-card'
+import { emailSchema } from './schemas'
+
+const schema = z.object({ email: emailSchema })
+type Values = z.infer<typeof schema>
+
+interface Props {
+  title: string
+  description: string
+  endpoint: string
+  submitLabel: string
+  successMessage: string
+}
+
+/** Shared by "resend verification" and "forgot password": both just post an email. */
+export function EmailRequestForm({
+  title,
+  description,
+  endpoint,
+  submitLabel,
+  successMessage,
+}: Props) {
+  const [done, setDone] = useState(false)
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({ resolver: zodResolver(schema) })
+
+  const onSubmit = handleSubmit(async ({ email }) => {
+    try {
+      await api(endpoint, { method: 'POST', body: { email }, anonymous: true })
+      setDone(true)
+    } catch (error) {
+      const message = applyApiError(error, setError, ['email'])
+      if (message) toast.error(message)
+    }
+  })
+
+  return (
+    <AuthCard
+      title={title}
+      description={done ? undefined : description}
+      footer={
+        <Link to="/login" className="font-medium text-secondary hover:underline">
+          Voltar para o login
+        </Link>
+      }
+    >
+      {done ? (
+        <p role="status" className="text-sm">
+          {successMessage}
+        </p>
+      ) : (
+        <form onSubmit={onSubmit} noValidate className="space-y-4">
+          <FormField label="E-mail" error={errors.email}>
+            <Input type="email" autoComplete="email" {...register('email')} />
+          </FormField>
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
+            {isSubmitting && <Spinner className="size-4" />}
+            {submitLabel}
+          </Button>
+        </form>
+      )}
+    </AuthCard>
+  )
+}
