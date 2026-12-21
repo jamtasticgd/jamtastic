@@ -113,6 +113,26 @@ describe('TeamDetailView', () => {
     expect(screen.queryByRole('link', { name: 'Entre' })).not.toBeInTheDocument()
   })
 
+  it('ended jam: a pending member can still cancel the request', async () => {
+    login()
+    const membership: Membership = { id: 'm-9', kind: 'member', approved: false }
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          event: {
+            id: 'jam-2',
+            name: 'Jam de Outono',
+            starts_at: '2020-01-01T00:00:00Z',
+            ends_at: '2020-01-03T00:00:00Z',
+          },
+          membership,
+        })}
+      />,
+    )
+    expect(await screen.findByText('Aguardando aprovação')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancelar pedido' })).toBeInTheDocument()
+  })
+
   it('closed team: a pending member can still cancel the request', async () => {
     login()
     const membership: Membership = { id: 'm-9', kind: 'member', approved: false }
