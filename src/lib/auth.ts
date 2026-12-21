@@ -33,7 +33,11 @@ export async function logout() {
   const tokens = getTokens()
   if (!tokens) return
   try {
-    await api('/auth/logout', { method: 'POST', body: { refresh_token: tokens.refresh_token } })
+    await api('/auth/logout', {
+      method: 'POST',
+      body: { refresh_token: tokens.refresh_token },
+      noRefresh: true,
+    })
   } catch {
     // Best effort: the local session is dropped either way.
   } finally {

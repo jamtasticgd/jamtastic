@@ -32,6 +32,20 @@ export function subscribeTokens(listener: () => void) {
   }
 }
 
+/** Re-read localStorage (another tab may have rotated the tokens) and notify. */
+export function reloadTokens(): Tokens | null {
+  const before = JSON.stringify(cache ?? null)
+  cache = read()
+  if (JSON.stringify(cache) !== before) listeners.forEach((l) => l())
+  return cache
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY || event.key === null) reloadTokens()
+  })
+}
+
 /** Drop the in-memory copy (used by tests that reset localStorage). */
 export function resetTokenCache() {
   cache = undefined

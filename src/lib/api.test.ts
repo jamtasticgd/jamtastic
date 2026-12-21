@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API, http, HttpResponse, server } from '@/test/server'
 import { api, ApiError, setSessionLostHandler } from './api'
+import { logout } from './auth'
 import { getTokens, setTokens } from './tokens'
 
 afterEach(() => setSessionLostHandler(null))
@@ -135,5 +136,93 @@ describe('api client', () => {
   it('returns null for 204', async () => {
     server.use(http.delete(`${API}/teams/1`, () => new HttpResponse(null, { status: 204 })))
     await expect(api('/teams/1', { method: 'DELETE' })).resolves.toBeNull()
+  })
+
+  it('keeps the session when the refresh fails with a 5xx', async () => {
+    setTokens({ access_token: 'old', refresh_token: 'r1' })
+    const lost = vi.fn()
+    setSessionLostHandler(lost)
+    server.use(
+      http.get(`${API}/me`, () => HttpResponse.json({ error: 'expired' }, { status: 401 })),
+      http.post(`${API}/auth/jwt-refresh`, () => new HttpResponse(null, { status: 503 })),
+    )
+    await expect(api('/me')).rejects.toMatchObject({ status: 401 })
+    expect(getTokens()).toEqual({ access_token: 'old', refresh_token: 'r1' })
+    expect(lost).not.toHaveBeenCalled()
+  })
+
+  it('ends the session when the refresh token was already used (400)', async () => {
+    setTokens({ access_token: 'old', refresh_token: 'r1' })
+    server.use(
+      http.get(`${API}/me`, () => HttpResponse.json({ error: 'expired' }, { status: 401 })),
+      http.post(`${API}/auth/jwt-refresh`, () =>
+        HttpResponse.json({ error: 'x' }, { status: 400 }),
+      ),
+    )
+    await expect(api('/me')).rejects.toMatchObject({ status: 401 })
+    expect(getTokens()).toBeNull()
+  })
+
+  it('adopts tokens rotated by another tab instead of logging out', async () => {
+    setTokens({ access_token: 'old', refresh_token: 'r1' })
+    server.use(
+      http.get(`${API}/me`, ({ request }) =>
+        request.headers.get('authorization') === 'Bearer tabB'
+          ? HttpResponse.json({ account: { id: '1' } })
+          : HttpResponse.json({ error: 'expired' }, { status: 401 }),
+      ),
+      http.post(`${API}/auth/jwt-refresh`, () => {
+        // Another tab rotated the pair while this request was in flight.
+        localStorage.setItem(
+          'jamtastic.tokens',
+          JSON.stringify({ access_token: 'tabB', refresh_token: 'r2' }),
+        )
+        return HttpResponse.json({ error: 'used' }, { status: 400 })
+      }),
+    )
+    await expect(api('/me')).resolves.toEqual({ account: { id: '1' } })
+    expect(getTokens()).toEqual({ access_token: 'tabB', refresh_token: 'r2' })
+  })
+
+  it('does not refresh on a 401 with field-error (wrong current password)', async () => {
+    setTokens({ access_token: 'a', refresh_token: 'r1' })
+    let refreshes = 0
+    server.use(
+      http.post(`${API}/auth/change-password`, () =>
+        HttpResponse.json(
+          { error: 'x', 'field-error': ['password', 'senha inválida'] },
+          { status: 401 },
+        ),
+      ),
+      http.post(`${API}/auth/jwt-refresh`, () => {
+        refreshes += 1
+        return HttpResponse.json({ access_token: 'n', refresh_token: 'n' })
+      }),
+    )
+    await expect(api('/auth/change-password', { method: 'POST', body: {} })).rejects.toMatchObject({
+      fieldErrors: { password: 'senha inválida' },
+    })
+    expect(refreshes).toBe(0)
+    expect(getTokens()).not.toBeNull()
+  })
+
+  it('logout never refreshes and always clears the local session', async () => {
+    setTokens({ access_token: 'old', refresh_token: 'r1' })
+    const lost = vi.fn()
+    setSessionLostHandler(lost)
+    let refreshes = 0
+    server.use(
+      http.post(`${API}/auth/logout`, () =>
+        HttpResponse.json({ error: 'expired' }, { status: 401 }),
+      ),
+      http.post(`${API}/auth/jwt-refresh`, () => {
+        refreshes += 1
+        return HttpResponse.json({ access_token: 'n', refresh_token: 'n' })
+      }),
+    )
+    await logout()
+    expect(refreshes).toBe(0)
+    expect(lost).not.toHaveBeenCalled()
+    expect(getTokens()).toBeNull()
   })
 })

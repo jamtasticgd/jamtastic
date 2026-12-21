@@ -1,4 +1,4 @@
-import { getTokens, setTokens } from './tokens'
+import { getTokens, reloadTokens, setTokens } from './tokens'
 import type { Tokens } from './types'
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')
@@ -21,6 +21,8 @@ interface RequestOptions {
   body?: unknown
   /** Skip the Authorization header and the refresh dance (default false). */
   anonymous?: boolean
+  /** Never refresh and retry on 401 (used by logout). */
+  noRefresh?: boolean
 }
 
 let onSessionLost: (() => void) | null = null
@@ -87,29 +89,42 @@ async function send(path: string, { method = 'GET', body, anonymous }: RequestOp
   return { response, data }
 }
 
-let refreshing: Promise<boolean> | null = null
+type RefreshResult = 'ok' | 'lost' | 'failed'
+let refreshing: Promise<RefreshResult> | null = null
 
-/** Single in-flight refresh shared by every request that hits a 401. */
-function refreshTokens(): Promise<boolean> {
-  refreshing ??= (async () => {
+/**
+ * Single in-flight refresh shared by every request that hits a 401.
+ * Only a 400/401 from jwt-refresh ends the session; network errors, 5xx and 429
+ * leave the tokens alone ('failed').
+ */
+function refreshTokens(): Promise<RefreshResult> {
+  refreshing ??= (async (): Promise<RefreshResult> => {
     const current = getTokens()
-    if (!current) return false
+    if (!current) return 'lost'
+    let response: Response
+    let data: unknown
     try {
-      const { response, data } = await send('/auth/jwt-refresh', {
+      ;({ response, data } = await send('/auth/jwt-refresh', {
         method: 'POST',
         body: { refresh_token: current.refresh_token },
-      })
-      const next = data as Partial<Tokens> | null
-      if (response.ok && next?.access_token && next.refresh_token) {
-        setTokens({ access_token: next.access_token, refresh_token: next.refresh_token })
-        return true
-      }
+      }))
     } catch {
-      // network failure on refresh: treat as lost session below
+      return 'failed'
     }
+    const next = data as Partial<Tokens> | null
+    if (response.ok && next?.access_token && next.refresh_token) {
+      setTokens({ access_token: next.access_token, refresh_token: next.refresh_token })
+      return 'ok'
+    }
+    if (response.status !== 400 && response.status !== 401) return 'failed'
+
+    // Another tab may have rotated the pair already: adopt its tokens instead of logging out.
+    const stored = reloadTokens()
+    if (stored && stored.refresh_token !== current.refresh_token) return 'ok'
+
     setTokens(null)
     onSessionLost?.()
-    return false
+    return 'lost'
   })().finally(() => {
     refreshing = null
   })
@@ -117,11 +132,13 @@ function refreshTokens(): Promise<boolean> {
 }
 
 export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
-  const hadTokens = !options.anonymous && getTokens() !== null
+  const canRefresh = !options.anonymous && !options.noRefresh && getTokens() !== null
   let { response, data } = await send(path, options)
 
-  if (response.status === 401 && hadTokens && path !== '/auth/jwt-refresh') {
-    if (await refreshTokens()) {
+  // A 401 with `field-error` is a credentials problem (e.g. wrong current password), not an expired token.
+  const hasFieldError = Boolean((data as Record<string, unknown> | null)?.['field-error'])
+  if (response.status === 401 && canRefresh && !hasFieldError && path !== '/auth/jwt-refresh') {
+    if ((await refreshTokens()) === 'ok') {
       ;({ response, data } = await send(path, options))
     }
   }
