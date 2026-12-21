@@ -33,6 +33,8 @@ export interface JamEvent {
 export interface JamRef {
   id: string
   name: string
+  starts_at: string
+  ends_at: string
 }
 
 export interface TeamSummary {

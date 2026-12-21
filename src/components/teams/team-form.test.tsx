@@ -20,7 +20,12 @@ describe('TeamForm (new team)', () => {
               ...body.team,
               members_count: 1,
               owner: { id: 'a', name: 'Ana' },
-              event: { id: 'jam-1', name: 'Jam de Verão' },
+              event: {
+                id: 'jam-1',
+                name: 'Jam de Verão',
+                starts_at: '2026-01-01T00:00:00Z',
+                ends_at: '2099-01-01T00:00:00Z',
+              },
               created_at: '2026-12-21T12:00:00Z',
               members: [],
               membership: null,

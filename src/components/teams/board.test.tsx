@@ -21,7 +21,12 @@ function summary(overrides: Partial<TeamSummary> = {}): TeamSummary {
     skills: ['art'],
     members_count: 2,
     owner: ana,
-    event: { id: 'jam-1', name: 'Jam de Verão' },
+    event: {
+      id: 'jam-1',
+      name: 'Jam de Verão',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: '2099-01-01T00:00:00Z',
+    },
     created_at: '2026-12-21T12:00:00Z',
     ...overrides,
   }
@@ -65,7 +70,16 @@ const jams: JamEvent[] = [
   },
 ]
 const pastTeams = [
-  summary({ id: 't-9', name: 'Veteranos', event: { id: 'jam-2', name: 'Jam de Outono' } }),
+  summary({
+    id: 't-9',
+    name: 'Veteranos',
+    event: {
+      id: 'jam-2',
+      name: 'Jam de Outono',
+      starts_at: '2020-01-01T00:00:00Z',
+      ends_at: '2020-01-03T00:00:00Z',
+    },
+  }),
 ]
 
 function renderApp(path: string) {
@@ -118,6 +132,24 @@ describe('Home board', () => {
     expect(screen.getByText('Encerrada')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Crie seu time/ })).not.toBeInTheDocument()
     expect(history.location.search).toBe('?jam=jam-2')
+  })
+
+  it('shows in the modal that an ended jam takes no new members', async () => {
+    server.use(
+      http.get(`${API}/teams/t-9`, () =>
+        HttpResponse.json({ team: { ...detail, ...pastTeams[0], membership: null } }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderApp('/?jam=jam-2')
+
+    await user.click(await screen.findByRole('link', { name: 'Detalhes: Veteranos' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Veteranos' })
+    expect(
+      await within(dialog).findByText('Esta jam já terminou e não aceita novos membros.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByRole('link', { name: 'Entre' })).not.toBeInTheDocument()
   })
 
   it('filters by any of the chosen skills', async () => {

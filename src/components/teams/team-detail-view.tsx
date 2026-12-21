@@ -17,6 +17,7 @@ import {
   useRemoveMembership,
 } from '@/lib/queries'
 import type { TeamDetail, TeamMember } from '@/lib/types'
+import { JAM_ENDED_MEMBERS_MESSAGE, jamStatus } from '@/lib/jams'
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.'
@@ -46,6 +47,8 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
   }
 
   const pendingMembers = team.pending_members ?? []
+  const jamEnded = jamStatus(team.event) === 'ended'
+  const takesMembers = !team.closed && !jamEnded
 
   if (isOwner) {
     return (
@@ -112,6 +115,11 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
           {pendingMembers.length > 0 && (
             <section className="space-y-2">
               <h3 className="text-sm font-bold">Solicitações</h3>
+              {jamEnded && (
+                <p className="text-sm text-ink/70">
+                  Esta jam já terminou: os pedidos não podem mais ser aprovados.
+                </p>
+              )}
               <ul>
                 {pendingMembers.map((m) => (
                   <MemberRow
@@ -119,14 +127,16 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
                     member={m}
                     action={
                       <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          aria-label={`Aprovar ${m.account.name}`}
-                          onClick={() => run(() => approve.mutateAsync(m.id), 'Membro aprovado.')}
-                        >
-                          <Check className="size-4" aria-hidden />
-                        </Button>
+                        {!jamEnded && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            aria-label={`Aprovar ${m.account.name}`}
+                            onClick={() => run(() => approve.mutateAsync(m.id), 'Membro aprovado.')}
+                          >
+                            <Check className="size-4" aria-hidden />
+                          </Button>
+                        )}
                         <Button
                           type="button"
                           variant="danger"
@@ -184,10 +194,14 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
       </section>
 
       <div data-testid="team-actions" className="flex justify-end border-t border-ink/10 pt-4">
-        {team.closed && !membership && (
-          <p className="text-sm text-ink/70">Este time está fechado e não aceita novos membros.</p>
+        {!takesMembers && !membership && (
+          <p className="text-sm text-ink/70">
+            {jamEnded
+              ? JAM_ENDED_MEMBERS_MESSAGE
+              : 'Este time está fechado e não aceita novos membros.'}
+          </p>
         )}
-        {!authenticated && !team.closed && (
+        {!authenticated && takesMembers && (
           <p className="text-sm">
             <Link
               to="/login"
@@ -199,7 +213,7 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
             para participar deste time.
           </p>
         )}
-        {authenticated && !membership && !team.closed && (
+        {authenticated && !membership && takesMembers && (
           <Button
             disabled={join.isPending}
             onClick={() =>

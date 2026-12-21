@@ -23,7 +23,12 @@ function team(overrides: Partial<TeamDetail> = {}): TeamDetail {
     skills: ['code', 'audio'],
     members_count: 1,
     owner: ana,
-    event: { id: 'jam-1', name: 'Jam de Verão' },
+    event: {
+      id: 'jam-1',
+      name: 'Jam de Verão',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: '2099-01-01T00:00:00Z',
+    },
     created_at: '2026-12-21T12:00:00Z',
     members: [ownerMember],
     membership: null,
@@ -67,6 +72,45 @@ describe('TeamDetailView', () => {
       screen.getByText('Este time está fechado e não aceita novos membros.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Participar/ })).not.toBeInTheDocument()
+  })
+
+  it('ended jam: logged in non-member sees the jam has ended and cannot join', async () => {
+    login()
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          event: {
+            id: 'jam-2',
+            name: 'Jam de Outono',
+            starts_at: '2020-01-01T00:00:00Z',
+            ends_at: '2020-01-03T00:00:00Z',
+          },
+        })}
+      />,
+    )
+    expect(
+      await screen.findByText('Esta jam já terminou e não aceita novos membros.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Participar/ })).not.toBeInTheDocument()
+  })
+
+  it('ended jam: anonymous sees the jam has ended and no login prompt', async () => {
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          event: {
+            id: 'jam-2',
+            name: 'Jam de Outono',
+            starts_at: '2020-01-01T00:00:00Z',
+            ends_at: '2020-01-03T00:00:00Z',
+          },
+        })}
+      />,
+    )
+    expect(
+      await screen.findByText('Esta jam já terminou e não aceita novos membros.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Entre' })).not.toBeInTheDocument()
   })
 
   it('closed team: a pending member can still cancel the request', async () => {
@@ -160,6 +204,29 @@ describe('TeamDetailView', () => {
       expect(approved).toEqual(['m-2'])
       expect(removed).toEqual(['m-3'])
     })
+  })
+
+  it('owner: after the jam ends, requests can be rejected but not approved', async () => {
+    login()
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          event: {
+            id: 'jam-2',
+            name: 'Jam de Outono',
+            starts_at: '2020-01-01T00:00:00Z',
+            ends_at: '2020-01-03T00:00:00Z',
+          },
+          membership: { id: 'm-1', kind: 'admin', approved: true },
+          pending_members: [{ id: 'm-2', kind: 'member', approved: false, account: bia }],
+        })}
+      />,
+    )
+    expect(
+      await screen.findByText('Esta jam já terminou: os pedidos não podem mais ser aprovados.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Aprovar Bia' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Rejeitar Bia' })).toBeInTheDocument()
   })
 
   it('owner: hides requests when there are none', async () => {
