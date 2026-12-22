@@ -172,8 +172,15 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
 
       <div className="space-y-2">
         <p className="text-sm font-medium">E por isso procuramos pessoas com habilidades em</p>
-        <SkillPicker readOnly value={team.skills} label="Habilidades procuradas" />
-        {team.skills.length === 0 && <p className="text-xs text-ink/60">Qualquer habilidade</p>}
+        {team.skills.length > 0 ? (
+          <SkillPicker
+            readOnly
+            value={team.skills}
+            label="E por isso procuramos pessoas com habilidades em"
+          />
+        ) : (
+          <p className="text-sm text-ink/60">Qualquer habilidade</p>
+        )}
       </div>
 
       <section className="space-y-2">

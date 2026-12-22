@@ -62,9 +62,12 @@ describe('TeamDetailView', () => {
     expect(name).toHaveAttribute('readonly')
     expect(screen.getByLabelText('Pretendemos fazer')).toHaveValue('Um time de piratas.')
     expect(screen.getByLabelText('Pretendemos fazer')).toHaveAttribute('readonly')
-    const skills = screen.getByRole('group', { name: 'Habilidades procuradas' })
+    const skills = screen.getByRole('group', {
+      name: 'E por isso procuramos pessoas com habilidades em',
+    })
     await waitFor(() => expect(within(skills).getAllByRole('button')).toHaveLength(5))
-    for (const button of within(skills).getAllByRole('button')) expect(button).toBeDisabled()
+    for (const button of within(skills).getAllByRole('button'))
+      expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(within(skills).getByRole('button', { name: /Programação/ })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -74,12 +77,19 @@ describe('TeamDetailView', () => {
       'false',
     )
     expect(screen.queryByText('Qualquer habilidade')).not.toBeInTheDocument()
+    await userEvent.click(within(skills).getByRole('button', { name: /Arte/ }))
+    expect(within(skills).getByRole('button', { name: /Arte/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     expect(screen.getByRole('button', { name: /Sair do time/ })).toBeInTheDocument()
+    expect(screen.getByText('Ana').closest('li')).toHaveTextContent('dono')
   })
 
   it('non-member: a team looking for no particular skill says so', async () => {
     renderWithRouter(<TeamDetailView team={team({ skills: [] })} />)
     expect(await screen.findByText('Qualquer habilidade')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /procuramos/ })).not.toBeInTheDocument()
   })
 
   it('logged in non-member: joins the team', async () => {
