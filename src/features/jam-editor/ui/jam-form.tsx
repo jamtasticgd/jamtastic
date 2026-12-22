@@ -103,38 +103,37 @@ export function JamForm({ onSaved }: { onSaved: (jam: JamEvent) => void }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <div>
-        <div className="flex items-start gap-2">
-          <div className="flex-1">
-            <FormField label="Link da jam no itch.io" error={errors.itch_io_url}>
-              <Input
-                type="url"
-                inputMode="url"
-                placeholder="https://itch.io/jam/..."
-                {...register('itch_io_url')}
-              />
-            </FormField>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={importFromItchIO}
-            disabled={importing}
-            className="mt-6.5"
+      <div className="flex items-start gap-2">
+        <div className="flex-1">
+          <FormField
+            label="Link da jam no itch.io"
+            error={errors.itch_io_url}
+            hint="Opcional. Cole o link e busque para preencher o nome e as datas."
           >
-            {importing ? (
-              <Spinner className="size-4" />
-            ) : (
-              <Download className="size-4" aria-hidden />
-            )}
-            Buscar
-          </Button>
+            <Input
+              type="url"
+              inputMode="url"
+              placeholder="https://itch.io/jam/..."
+              {...register('itch_io_url')}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                void importFromItchIO()
+              }}
+            />
+          </FormField>
         </div>
-        {!errors.itch_io_url && (
-          <p className="mt-1.5 text-xs text-ink/60">
-            Opcional. Cole o link e busque para preencher o nome e as datas.
-          </p>
-        )}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={importFromItchIO}
+          disabled={importing}
+          aria-busy={importing}
+          className="mt-6.5"
+        >
+          {importing ? <Spinner className="size-4" /> : <Download className="size-4" aria-hidden />}
+          Buscar no itch.io
+        </Button>
       </div>
       <FormField label="Nome" error={errors.name}>
         <Input {...register('name')} />

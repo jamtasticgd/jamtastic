@@ -3,7 +3,7 @@ import type { Account } from '@/entities/account'
 import { JamForm } from '@/features/jam-editor'
 import { Card } from '@/shared/ui/card'
 
-/** Creates a jam. Only admins can; everyone else is sent back home. */
+/** Creates a jam. Only admins can; everyone else sees why, with a link home. */
 export function NewJamPage({ me }: { me: Account }) {
   const navigate = useNavigate()
 

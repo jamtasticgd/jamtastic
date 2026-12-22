@@ -9,5 +9,4 @@ export const jamQuery = (url: string) =>
     queryFn: async () =>
       (await api<{ jam: Jam }>(`/itch_io/jam?url=${encodeURIComponent(url)}`)).jam,
     retry: false,
-    staleTime: 5 * 60_000,
   })

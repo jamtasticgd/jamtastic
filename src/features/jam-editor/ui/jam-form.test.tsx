@@ -38,7 +38,7 @@ describe('JamForm', () => {
       await screen.findByLabelText('Link da jam no itch.io'),
       'https://itch.io/jam/jam-and-friends/entries',
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar no itch.io' }))
 
     await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveValue('Jam & Friends 2027'))
     expect(requestedUrl).toBe('https://itch.io/jam/jam-and-friends/entries')
@@ -74,16 +74,38 @@ describe('JamForm', () => {
       await screen.findByLabelText('Link da jam no itch.io'),
       'https://example.com',
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar no itch.io' }))
 
     expect(await screen.findByText('Este não é o link de uma jam do itch.io.')).toBeInTheDocument()
     expect(screen.getByLabelText('Nome')).toHaveValue('')
   })
 
+  it('searches itch.io when Enter is pressed in the link, without creating the jam', async () => {
+    setTokens({ access_token: 'a', refresh_token: 'r' })
+    const created = vi.fn()
+    server.use(
+      http.get(`${API}/itch_io/jam`, () => HttpResponse.json({ jam: itchIOJam })),
+      http.post(`${API}/events`, () => {
+        created()
+        return HttpResponse.json({}, { status: 500 })
+      }),
+    )
+    renderWithRouter(<JamForm onSaved={vi.fn()} />)
+
+    await userEvent.type(
+      await screen.findByLabelText('Link da jam no itch.io'),
+      'https://itch.io/jam/jam-and-friends{Enter}',
+    )
+
+    await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveValue('Jam & Friends 2027'))
+    expect(screen.queryByText('Informe o nome da jam')).not.toBeInTheDocument()
+    expect(created).not.toHaveBeenCalled()
+  })
+
   it('asks for a link before searching itch.io', async () => {
     renderWithRouter(<JamForm onSaved={vi.fn()} />)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Buscar' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Buscar no itch.io' }))
 
     expect(await screen.findByText('Cole o link da jam no itch.io')).toBeInTheDocument()
   })
