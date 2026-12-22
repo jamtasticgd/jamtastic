@@ -58,6 +58,7 @@ const jams: JamEvent[] = [
     theme: 'Maré alta',
     starts_at: new Date(Date.now() - day).toISOString(),
     ends_at: new Date(Date.now() + day).toISOString(),
+    itch_io_url: null,
     teams_count: 4,
   },
   {
@@ -67,6 +68,7 @@ const jams: JamEvent[] = [
     theme: null,
     starts_at: new Date(Date.now() - 60 * day).toISOString(),
     ends_at: new Date(Date.now() - 58 * day).toISOString(),
+    itch_io_url: null,
     teams_count: 1,
   },
 ]

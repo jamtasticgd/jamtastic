@@ -19,6 +19,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as VerifyAccountRouteImport } from './routes/verify-account'
 import { Route as AuthedMeRouteImport } from './routes/_authed.me'
 import { Route as TeamsIdRouteImport } from './routes/teams.$id'
+import { Route as AuthedJamsNewRouteImport } from './routes/_authed.jams.new'
 import { Route as AuthedMeTeamsRouteImport } from './routes/_authed.me_.teams'
 import { Route as AuthedTeamsNewRouteImport } from './routes/_authed.teams.new'
 import { Route as AuthedTeamsIdCreatedRouteImport } from './routes/_authed.teams.$id.created'
@@ -73,6 +74,11 @@ const TeamsIdRoute = TeamsIdRouteImport.update({
   path: '/teams/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedJamsNewRoute = AuthedJamsNewRouteImport.update({
+  id: '/jams/new',
+  path: '/jams/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedMeTeamsRoute = AuthedMeTeamsRouteImport.update({
   id: '/me_/teams',
   path: '/me/teams',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/verify-account': typeof VerifyAccountRoute
   '/me': typeof AuthedMeRoute
   '/teams/$id': typeof TeamsIdRoute
+  '/jams/new': typeof AuthedJamsNewRoute
   '/me/teams': typeof AuthedMeTeamsRoute
   '/teams/new': typeof AuthedTeamsNewRoute
   '/teams/$id/created': typeof AuthedTeamsIdCreatedRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/verify-account': typeof VerifyAccountRoute
   '/me': typeof AuthedMeRoute
   '/teams/$id': typeof TeamsIdRoute
+  '/jams/new': typeof AuthedJamsNewRoute
   '/me/teams': typeof AuthedMeTeamsRoute
   '/teams/new': typeof AuthedTeamsNewRoute
   '/teams/$id/created': typeof AuthedTeamsIdCreatedRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/verify-account': typeof VerifyAccountRoute
   '/_authed/me': typeof AuthedMeRoute
   '/teams/$id': typeof TeamsIdRoute
+  '/_authed/jams/new': typeof AuthedJamsNewRoute
   '/_authed/me_/teams': typeof AuthedMeTeamsRoute
   '/_authed/teams/new': typeof AuthedTeamsNewRoute
   '/_authed/teams/$id/created': typeof AuthedTeamsIdCreatedRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/verify-account'
     | '/me'
     | '/teams/$id'
+    | '/jams/new'
     | '/me/teams'
     | '/teams/new'
     | '/teams/$id/created'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/verify-account'
     | '/me'
     | '/teams/$id'
+    | '/jams/new'
     | '/me/teams'
     | '/teams/new'
     | '/teams/$id/created'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/verify-account'
     | '/_authed/me'
     | '/teams/$id'
+    | '/_authed/jams/new'
     | '/_authed/me_/teams'
     | '/_authed/teams/new'
     | '/_authed/teams/$id/created'
@@ -274,6 +286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/jams/new': {
+      id: '/_authed/jams/new'
+      path: '/jams/new'
+      fullPath: '/jams/new'
+      preLoaderRoute: typeof AuthedJamsNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/me_/teams': {
       id: '/_authed/me_/teams'
       path: '/me/teams'
@@ -307,6 +326,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedMeRoute: typeof AuthedMeRoute
+  AuthedJamsNewRoute: typeof AuthedJamsNewRoute
   AuthedMeTeamsRoute: typeof AuthedMeTeamsRoute
   AuthedTeamsNewRoute: typeof AuthedTeamsNewRoute
   AuthedTeamsIdCreatedRoute: typeof AuthedTeamsIdCreatedRoute
@@ -315,6 +335,7 @@ interface AuthedRouteChildren {
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedMeRoute: AuthedMeRoute,
+  AuthedJamsNewRoute: AuthedJamsNewRoute,
   AuthedMeTeamsRoute: AuthedMeTeamsRoute,
   AuthedTeamsNewRoute: AuthedTeamsNewRoute,
   AuthedTeamsIdCreatedRoute: AuthedTeamsIdCreatedRoute,
