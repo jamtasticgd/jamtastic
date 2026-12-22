@@ -48,17 +48,20 @@ export function SkillList({ skills, empty }: { skills: string[]; empty?: string 
   )
 }
 
-interface PickerProps {
+type PickerProps = {
   value: string[]
-  onChange: (value: string[]) => void
   /** Visual-only variant used by the board filter. */
   label?: string
-}
+} & (
+  | { onChange: (value: string[]) => void; readOnly?: false }
+  | { onChange?: undefined; readOnly: true }
+)
 
-export function SkillPicker({ value, onChange, label }: PickerProps) {
+/** Every skill as a toggle; `readOnly` shows the chosen ones without letting them change. */
+export function SkillPicker({ value, onChange, label, readOnly }: PickerProps) {
   const { data: skills = [] } = useSkills()
   const toggle = (code: string) =>
-    onChange(value.includes(code) ? value.filter((c) => c !== code) : [...value, code])
+    onChange?.(value.includes(code) ? value.filter((c) => c !== code) : [...value, code])
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {skills.map((skill) => {
@@ -68,8 +71,9 @@ export function SkillPicker({ value, onChange, label }: PickerProps) {
             key={skill.code}
             type="button"
             aria-pressed={on}
+            disabled={readOnly}
             onClick={() => toggle(skill.code)}
-            className="flex cursor-pointer items-center gap-2 rounded-full border border-ink/15 bg-white py-1 pr-3 pl-1 text-sm transition-colors aria-pressed:border-ink/40 aria-pressed:bg-sand/60"
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-ink/15 bg-white py-1 pr-3 pl-1 text-sm transition-colors aria-pressed:border-ink/40 aria-pressed:bg-sand/60 disabled:cursor-default"
           >
             <SkillIcon code={skill.code} active={on} />
             {skill.name}

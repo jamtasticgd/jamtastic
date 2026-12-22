@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Clock, Crown, LogOut, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { JAM_ENDED_MEMBERS_MESSAGE, JamLink, jamStatus } from '@/entities/jam'
-import { SkillList } from '@/entities/skill'
+import { SkillPicker } from '@/entities/skill'
 import { ClosedBadge, teamKeys, type TeamDetail, type TeamMember } from '@/entities/team'
 import { TeamForm, useDeleteTeam } from '@/features/team-editor'
 import { useApproveMembership, useJoinTeam, useRemoveMembership } from '@/features/team-membership'
@@ -11,6 +11,8 @@ import { ApiError } from '@/shared/api/client'
 import { useIsAuthenticated } from '@/shared/api/session'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
+import { FormField } from '@/shared/ui/form-field'
+import { Input, Textarea } from '@/shared/ui/input'
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.'
@@ -154,28 +156,25 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="flex flex-wrap items-center gap-3 text-2xl font-extrabold">
-          {team.name}
-          {team.closed && <ClosedBadge />}
-        </h2>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/70">
-          <Crown className="size-4 text-primary-dark" aria-hidden />
-          {team.owner.name}
-        </p>
-        <p className="mt-1">
+        <h2 className="sr-only">{team.name}</h2>
+        <p className="flex flex-wrap items-center gap-3">
           <JamLink jam={team.event} />
+          {team.closed && <ClosedBadge />}
         </p>
       </div>
 
-      <section className="space-y-1">
-        <h3 className="text-sm font-bold">Pretendemos fazer</h3>
-        <p className="whitespace-pre-line text-ink/80">{team.description}</p>
-      </section>
+      <FormField label="Meu time se chama">
+        <Input readOnly value={team.name} className="bg-ink/5" />
+      </FormField>
+      <FormField label="Pretendemos fazer">
+        <Textarea readOnly rows={7} value={team.description} className="resize-none bg-ink/5" />
+      </FormField>
 
-      <section className="space-y-2">
-        <h3 className="text-sm font-bold">E por isso procuramos pessoas com habilidades em</h3>
-        <SkillList skills={team.skills} empty="Nenhuma habilidade específica." />
-      </section>
+      <div className="space-y-2">
+        <p className="text-sm font-medium">E por isso procuramos pessoas com habilidades em</p>
+        <SkillPicker readOnly value={team.skills} label="Habilidades procuradas" />
+        {team.skills.length === 0 && <p className="text-xs text-ink/60">Qualquer habilidade</p>}
+      </div>
 
       <section className="space-y-2">
         <h3 className="text-sm font-bold">Membros</h3>

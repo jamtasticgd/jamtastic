@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { setTokens } from '@/shared/api/tokens'
@@ -45,6 +45,41 @@ describe('TeamDetailView', () => {
     expect(screen.getByRole('link', { name: 'Entre' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Participar/ })).not.toBeInTheDocument()
     expect(screen.queryByText('Solicitações')).not.toBeInTheDocument()
+  })
+
+  it('participant: shows the team as the read-only form from the sketch', async () => {
+    login()
+    renderWithRouter(
+      <TeamDetailView
+        team={team({
+          members: [ownerMember, { id: 'm-2', kind: 'member', approved: true, account: bia }],
+          membership: { id: 'm-2', kind: 'member', approved: true },
+        })}
+      />,
+    )
+    const name = await screen.findByLabelText('Meu time se chama')
+    expect(name).toHaveValue('Pixel Pirates')
+    expect(name).toHaveAttribute('readonly')
+    expect(screen.getByLabelText('Pretendemos fazer')).toHaveValue('Um time de piratas.')
+    expect(screen.getByLabelText('Pretendemos fazer')).toHaveAttribute('readonly')
+    const skills = screen.getByRole('group', { name: 'Habilidades procuradas' })
+    await waitFor(() => expect(within(skills).getAllByRole('button')).toHaveLength(5))
+    for (const button of within(skills).getAllByRole('button')) expect(button).toBeDisabled()
+    expect(within(skills).getByRole('button', { name: /Programação/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(skills).getByRole('button', { name: /Arte/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.queryByText('Qualquer habilidade')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Sair do time/ })).toBeInTheDocument()
+  })
+
+  it('non-member: a team looking for no particular skill says so', async () => {
+    renderWithRouter(<TeamDetailView team={team({ skills: [] })} />)
+    expect(await screen.findByText('Qualquer habilidade')).toBeInTheDocument()
   })
 
   it('logged in non-member: joins the team', async () => {
