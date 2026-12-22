@@ -1,4 +1,4 @@
-import { CalendarDays, Sparkles } from 'lucide-react'
+import { CalendarDays, ExternalLink, Sparkles } from 'lucide-react'
 import { JamStatusBadge } from './jam-status-badge'
 import { formatJamDates, jamStatus } from '../model/status'
 import type { JamEvent } from '../model/types'
@@ -23,6 +23,16 @@ export function JamHeader({ jam }: { jam: JamEvent }) {
       )}
       {jam.description && (
         <p className="whitespace-pre-line text-sm text-ink/70">{jam.description}</p>
+      )}
+      {jam.itch_io_url && (
+        <a
+          href={jam.itch_io_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:underline"
+        >
+          Ver a jam no itch.io <ExternalLink className="size-4" aria-hidden />
+        </a>
       )}
     </section>
   )

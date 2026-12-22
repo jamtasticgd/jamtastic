@@ -26,6 +26,27 @@ describe('Navbar', () => {
     expect(screen.getByRole('separator')).toBeInTheDocument()
   })
 
+  it('offers admins a link to create a jam', async () => {
+    setTokens({ access_token: 'a', refresh_token: 'r' })
+    server.use(
+      http.get(`${API}/me`, () =>
+        HttpResponse.json({
+          account: { id: 'acc-1', name: 'Ana', email: 'ana@example.com', admin: true },
+        }),
+      ),
+    )
+    renderWithRouter(<Navbar />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Menu do usuário, Ana' }))
+
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
+      'Meu perfil',
+      'Meus times',
+      'Nova jam',
+      'Sair',
+    ])
+  })
+
   it('shows login and signup for visitors', async () => {
     renderWithRouter(<Navbar />)
 

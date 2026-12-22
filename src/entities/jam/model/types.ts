@@ -6,5 +6,7 @@ export interface JamEvent {
   theme: string | null
   starts_at: string
   ends_at: string
+  /** The jam's page on itch.io, where people submit their games. */
+  itch_io_url: string | null
   teams_count: number
 }
