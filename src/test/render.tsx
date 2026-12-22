@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { createQueryClient } from '@/lib/query-client'
+import { createQueryClient } from '@/app/query-client'
 
 /**
  * Renders `ui` at `path` inside a throwaway router, with a `/` route that

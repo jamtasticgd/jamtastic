@@ -1,4 +1,4 @@
 dist
 coverage
-src/routeTree.gen.ts
+src/app/routeTree.gen.ts
 package-lock.json

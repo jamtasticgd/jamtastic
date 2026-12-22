@@ -9,7 +9,7 @@ Frontend do Jamtastic, a plataforma para formar times de game jam. Consome a API
 - TanStack Router (rotas baseadas em arquivos) e TanStack Query
 - Tailwind CSS v4, componentes próprios com Radix UI, lucide-react e sonner
 - react-hook-form + zod
-- Cliente de API baseado em `fetch` (`src/lib/api.ts`) com refresh automático de token
+- Cliente de API baseado em `fetch` (`src/shared/api/client.ts`) com refresh automático de token
 - Vitest, Testing Library e MSW
 - ESLint (flat config, typescript-eslint, react-hooks) e Prettier
 
@@ -45,15 +45,48 @@ e `/reset-password?key=` deste app.
 | `npm test`          | Testes (Vitest)               |
 | `npm run format`    | Prettier                      |
 
-## Estrutura
+## Arquitetura
+
+O código segue o Feature-Sliced Design: camadas empilhadas, e cada uma só importa as de baixo.
 
 ```
 src/
-  routes/       rotas (arquivos); routeTree.gen.ts é gerado pelo plugin do Vite
-  components/   ui/ (botões, inputs...), auth/, account/, teams/
-  lib/          api.ts (cliente), tokens.ts, auth.ts, queries.ts, tipos
-  test/         setup do Vitest, servidor MSW e helper de render
+  app/        bootstrap, router, query client e as rotas (app/routes/, arquivos do TanStack Router)
+  pages/      uma pasta por tela (board, team, new-team, my-teams, account) e app-shell, a moldura de todas
+  widgets/    blocos que juntam features e aparecem em duas ou mais páginas (ainda vazio)
+  features/   uma ação do usuário cada: auth, profile, team-editor, team-membership
+  entities/   os substantivos do domínio e seus dados: account, skill, jam, team
+  shared/     sem regra de negócio: ui/ (botões, inputs...), api/ (cliente, tokens, sessão), lib/
+  test/       setup do Vitest, servidor MSW e helper de render
 ```
+
+```
+app → pages → widgets → features → entities → shared
+```
+
+- **Só para baixo.** `entities/` nunca importa `features/`; `shared/` não importa nenhuma camada.
+- **Fatias isoladas.** Uma feature não importa outra feature, nem uma entity outra entity. Quando
+  duas se encontram, a camada de cima lê as duas e passa uma para a outra por props.
+- **API pública.** Cada fatia exporta o que oferece no seu `index.ts`; de fora, importe
+  `@/entities/team`, nunca `@/entities/team/api/teams`. Dentro da fatia, use caminhos relativos.
+- **Segmentos.** Dentro de uma fatia: `ui/` (componentes), `model/` (tipos e regras), `api/`
+  (queries e mutations do TanStack Query). Leituras ficam na entity; mutations, na feature.
+- **Rotas finas.** Um arquivo em `app/routes/` valida a URL, carrega os dados no `loader` e
+  renderiza uma página ou o componente de uma feature. A interface não fica na rota.
+
+### Onde colocar
+
+| O que você está fazendo                                   | Onde                      |
+| --------------------------------------------------------- | ------------------------- |
+| Tela que junta várias features (o quadro de times)        | `pages/<tela>`            |
+| Peça usada por uma página só                              | arquivo privado da página |
+| Ação do usuário com sua UI e mutation (entrar em um time) | `features/<ação>`         |
+| Tipo, query e componentes de exibição de um substantivo   | `entities/<substantivo>`  |
+| Botão, input, cliente HTTP, `cn()`                        | `shared/`                 |
+
+O ESLint (`no-restricted-imports` em `eslint.config.js`) aplica essas regras aos `import`
+estáticos de `src/`: `npm run lint` falha em qualquer um fora delas. `import()` dinâmico,
+`vi.mock` e os helpers de `src/test/` ficam de fora.
 
 ## Autenticação
 
