@@ -101,4 +101,8 @@ em qualquer rota (SPA fallback).
 
 ## Licença
 
-Código aberto sob a [licença MIT](LICENSE).
+O código é aberto, sob a [licença MIT](LICENSE).
+
+O logo e os ícones do Jamtastic não fazem parte dessa licença, e seu uso depende de autorização:
+`public/favicon.ico`, `public/logo192.png`, `public/logo512.png` e
+`public/images/jamtastic-white-logo.png`. Veja [NOTICE](NOTICE).
