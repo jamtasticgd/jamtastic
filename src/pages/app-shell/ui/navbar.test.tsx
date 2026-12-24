@@ -26,7 +26,7 @@ describe('Navbar', () => {
     expect(screen.getByRole('separator')).toBeInTheDocument()
   })
 
-  it('offers admins a link to create a jam', async () => {
+  it('offers admins links to manage and create jams', async () => {
     setTokens({ access_token: 'a', refresh_token: 'r' })
     server.use(
       http.get(`${API}/me`, () =>
@@ -42,6 +42,7 @@ describe('Navbar', () => {
     expect(screen.getAllByRole('menuitem').map((i) => i.textContent?.trim())).toEqual([
       'Meu perfil',
       'Meus times',
+      'Gerenciar jams',
       'Nova jam',
       'Sair',
     ])

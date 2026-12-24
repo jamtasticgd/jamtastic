@@ -52,7 +52,7 @@ O código segue o Feature-Sliced Design: camadas empilhadas, e cada uma só impo
 ```
 src/
   app/        bootstrap, router, query client e as rotas (app/routes/, arquivos do TanStack Router)
-  pages/      uma pasta por tela (board, team, new-team, new-jam, my-teams, account) e app-shell, a moldura de todas
+  pages/      uma pasta por tela (board, team, new-team, jams, new-jam, edit-jam, my-teams, account) e app-shell, a moldura de todas
   widgets/    blocos que juntam features e aparecem em duas ou mais páginas (ainda vazio)
   features/   uma ação do usuário cada: auth, profile, team-editor, team-membership, jam-editor
   entities/   os substantivos do domínio e seus dados: account, skill, jam, team, itch-io
