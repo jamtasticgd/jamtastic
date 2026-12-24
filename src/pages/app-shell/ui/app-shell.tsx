@@ -1,16 +1,18 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Toaster } from 'sonner'
+import { Footer } from './footer'
 import { Navbar } from './navbar'
 
-/** The frame around every page: navigation bar, content and toasts. */
+/** The frame around every page: navigation bar, content, footer and toasts. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <Footer />
       <Toaster position="top-center" richColors closeButton />
-    </>
+    </div>
   )
 }
 

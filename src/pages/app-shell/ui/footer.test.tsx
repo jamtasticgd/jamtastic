@@ -1,0 +1,19 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { Footer } from './footer'
+
+describe('Footer', () => {
+  it('says the project is open source and links to both repositories', () => {
+    render(<Footer />)
+
+    expect(screen.getByText(/projeto de código aberto/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Site no GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/jamtasticgd/jamtastic',
+    )
+    expect(screen.getByRole('link', { name: 'API no GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/jamtasticgd/jamtastic-api',
+    )
+  })
+})
