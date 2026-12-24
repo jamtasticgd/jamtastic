@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CalendarPlus, LogOut, User, Users } from 'lucide-react'
+import { CalendarCog, CalendarPlus, LogOut, User, Users } from 'lucide-react'
 import { useMe } from '@/entities/account'
 import { logout, useIsAuthenticated } from '@/shared/api/session'
 import { Button } from '@/shared/ui/button'
@@ -44,9 +44,14 @@ export function Navbar() {
                     <Users className="size-4" aria-hidden /> Meus times
                   </DropdownMenuItem>
                   {me?.admin && (
-                    <DropdownMenuItem onSelect={() => navigate({ to: '/jams/new' })}>
-                      <CalendarPlus className="size-4" aria-hidden /> Nova jam
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem onSelect={() => navigate({ to: '/jams' })}>
+                        <CalendarCog className="size-4" aria-hidden /> Gerenciar jams
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => navigate({ to: '/jams/new' })}>
+                        <CalendarPlus className="size-4" aria-hidden /> Nova jam
+                      </DropdownMenuItem>
+                    </>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem

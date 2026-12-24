@@ -19,9 +19,11 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as VerifyAccountRouteImport } from './routes/verify-account'
 import { Route as AuthedMeRouteImport } from './routes/_authed.me'
 import { Route as TeamsIdRouteImport } from './routes/teams.$id'
+import { Route as AuthedJamsIndexRouteImport } from './routes/_authed.jams.index'
 import { Route as AuthedJamsNewRouteImport } from './routes/_authed.jams.new'
 import { Route as AuthedMeTeamsRouteImport } from './routes/_authed.me_.teams'
 import { Route as JamsJamIndexRouteImport } from './routes/jams.$jam.index'
+import { Route as AuthedJamsJamEditRouteImport } from './routes/_authed.jams.$jam.edit'
 import { Route as AuthedTeamsIdEditRouteImport } from './routes/_authed.teams.$id.edit'
 import { Route as JamsJamTeamsTeamRouteImport } from './routes/jams.$jam.teams.$team'
 import { Route as AuthedJamsJamTeamsNewRouteImport } from './routes/_authed.jams.$jam.teams.new'
@@ -76,6 +78,11 @@ const TeamsIdRoute = TeamsIdRouteImport.update({
   path: '/teams/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedJamsIndexRoute = AuthedJamsIndexRouteImport.update({
+  id: '/jams/',
+  path: '/jams/',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedJamsNewRoute = AuthedJamsNewRouteImport.update({
   id: '/jams/new',
   path: '/jams/new',
@@ -90,6 +97,11 @@ const JamsJamIndexRoute = JamsJamIndexRouteImport.update({
   id: '/jams/$jam/',
   path: '/jams/$jam/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedJamsJamEditRoute = AuthedJamsJamEditRouteImport.update({
+  id: '/jams/$jam/edit',
+  path: '/jams/$jam/edit',
+  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedTeamsIdEditRoute = AuthedTeamsIdEditRouteImport.update({
   id: '/teams/$id/edit',
@@ -125,7 +137,9 @@ export interface FileRoutesByFullPath {
   '/teams/$id': typeof TeamsIdRoute
   '/jams/new': typeof AuthedJamsNewRoute
   '/me/teams': typeof AuthedMeTeamsRoute
+  '/jams/': typeof AuthedJamsIndexRoute
   '/jams/$jam/': typeof JamsJamIndexRoute
+  '/jams/$jam/edit': typeof AuthedJamsJamEditRoute
   '/teams/$id/edit': typeof AuthedTeamsIdEditRoute
   '/jams/$jam/teams/$team': typeof JamsJamTeamsTeamRoute
   '/jams/$jam/teams/new': typeof AuthedJamsJamTeamsNewRoute
@@ -143,7 +157,9 @@ export interface FileRoutesByTo {
   '/teams/$id': typeof TeamsIdRoute
   '/jams/new': typeof AuthedJamsNewRoute
   '/me/teams': typeof AuthedMeTeamsRoute
+  '/jams': typeof AuthedJamsIndexRoute
   '/jams/$jam': typeof JamsJamIndexRoute
+  '/jams/$jam/edit': typeof AuthedJamsJamEditRoute
   '/teams/$id/edit': typeof AuthedTeamsIdEditRoute
   '/jams/$jam/teams/$team': typeof JamsJamTeamsTeamRoute
   '/jams/$jam/teams/new': typeof AuthedJamsJamTeamsNewRoute
@@ -163,7 +179,9 @@ export interface FileRoutesById {
   '/teams/$id': typeof TeamsIdRoute
   '/_authed/jams/new': typeof AuthedJamsNewRoute
   '/_authed/me_/teams': typeof AuthedMeTeamsRoute
+  '/_authed/jams/': typeof AuthedJamsIndexRoute
   '/jams/$jam/': typeof JamsJamIndexRoute
+  '/_authed/jams/$jam/edit': typeof AuthedJamsJamEditRoute
   '/_authed/teams/$id/edit': typeof AuthedTeamsIdEditRoute
   '/jams/$jam/teams/$team': typeof JamsJamTeamsTeamRoute
   '/_authed/jams/$jam/teams/new': typeof AuthedJamsJamTeamsNewRoute
@@ -183,7 +201,9 @@ export interface FileRouteTypes {
     | '/teams/$id'
     | '/jams/new'
     | '/me/teams'
+    | '/jams/'
     | '/jams/$jam/'
+    | '/jams/$jam/edit'
     | '/teams/$id/edit'
     | '/jams/$jam/teams/$team'
     | '/jams/$jam/teams/new'
@@ -201,7 +221,9 @@ export interface FileRouteTypes {
     | '/teams/$id'
     | '/jams/new'
     | '/me/teams'
+    | '/jams'
     | '/jams/$jam'
+    | '/jams/$jam/edit'
     | '/teams/$id/edit'
     | '/jams/$jam/teams/$team'
     | '/jams/$jam/teams/new'
@@ -220,7 +242,9 @@ export interface FileRouteTypes {
     | '/teams/$id'
     | '/_authed/jams/new'
     | '/_authed/me_/teams'
+    | '/_authed/jams/'
     | '/jams/$jam/'
+    | '/_authed/jams/$jam/edit'
     | '/_authed/teams/$id/edit'
     | '/jams/$jam/teams/$team'
     | '/_authed/jams/$jam/teams/new'
@@ -313,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/jams/': {
+      id: '/_authed/jams/'
+      path: '/jams'
+      fullPath: '/jams/'
+      preLoaderRoute: typeof AuthedJamsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/jams/new': {
       id: '/_authed/jams/new'
       path: '/jams/new'
@@ -333,6 +364,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/jams/$jam/'
       preLoaderRoute: typeof JamsJamIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authed/jams/$jam/edit': {
+      id: '/_authed/jams/$jam/edit'
+      path: '/jams/$jam/edit'
+      fullPath: '/jams/$jam/edit'
+      preLoaderRoute: typeof AuthedJamsJamEditRouteImport
+      parentRoute: typeof AuthedRoute
     }
     '/_authed/teams/$id/edit': {
       id: '/_authed/teams/$id/edit'
@@ -369,6 +407,8 @@ interface AuthedRouteChildren {
   AuthedMeRoute: typeof AuthedMeRoute
   AuthedJamsNewRoute: typeof AuthedJamsNewRoute
   AuthedMeTeamsRoute: typeof AuthedMeTeamsRoute
+  AuthedJamsIndexRoute: typeof AuthedJamsIndexRoute
+  AuthedJamsJamEditRoute: typeof AuthedJamsJamEditRoute
   AuthedTeamsIdEditRoute: typeof AuthedTeamsIdEditRoute
   AuthedJamsJamTeamsNewRoute: typeof AuthedJamsJamTeamsNewRoute
   AuthedJamsJamTeamsTeamCreatedRoute: typeof AuthedJamsJamTeamsTeamCreatedRoute
@@ -378,6 +418,8 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedMeRoute: AuthedMeRoute,
   AuthedJamsNewRoute: AuthedJamsNewRoute,
   AuthedMeTeamsRoute: AuthedMeTeamsRoute,
+  AuthedJamsIndexRoute: AuthedJamsIndexRoute,
+  AuthedJamsJamEditRoute: AuthedJamsJamEditRoute,
   AuthedTeamsIdEditRoute: AuthedTeamsIdEditRoute,
   AuthedJamsJamTeamsNewRoute: AuthedJamsJamTeamsNewRoute,
   AuthedJamsJamTeamsTeamCreatedRoute: AuthedJamsJamTeamsTeamCreatedRoute,

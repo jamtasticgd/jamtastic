@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, Download } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -13,8 +13,9 @@ import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { Input, Textarea } from '@/shared/ui/input'
 import { Spinner } from '@/shared/ui/spinner'
-import { useCreateJam } from '../api/jam-mutations'
+import { useSaveJam } from '../api/jam-mutations'
 import { fromDateTimeLocal, toDateTimeLocal } from '../model/dates'
+import type { JamInput } from '../model/types'
 
 const schema = z
   .object({
@@ -33,9 +34,16 @@ type Values = z.infer<typeof schema>
 
 const FIELDS = ['itch_io_url', 'name', 'theme', 'description', 'starts_at', 'ends_at'] as const
 
-export function JamForm({ onSaved }: { onSaved: (jam: JamEvent) => void }) {
+interface Props {
+  /** The jam to change; without it the form creates one. */
+  jam?: JamEvent
+  onSaved: (jam: JamEvent) => void
+  extraActions?: ReactNode
+}
+
+export function JamForm({ jam, onSaved, extraActions }: Props) {
   const queryClient = useQueryClient()
-  const create = useCreateJam()
+  const save = useSaveJam(jam?.slug)
   const [importing, setImporting] = useState(false)
   const {
     register,
@@ -44,16 +52,16 @@ export function JamForm({ onSaved }: { onSaved: (jam: JamEvent) => void }) {
     setValue,
     setError,
     clearErrors,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      itch_io_url: '',
-      name: '',
-      theme: '',
-      description: '',
-      starts_at: '',
-      ends_at: '',
+      itch_io_url: jam?.itch_io_url ?? '',
+      name: jam?.name ?? '',
+      theme: jam?.theme ?? '',
+      description: jam?.description ?? '',
+      starts_at: jam ? toDateTimeLocal(jam.starts_at) : '',
+      ends_at: jam ? toDateTimeLocal(jam.ends_at) : '',
     },
   })
 
@@ -66,13 +74,13 @@ export function JamForm({ onSaved }: { onSaved: (jam: JamEvent) => void }) {
     clearErrors('itch_io_url')
     setImporting(true)
     try {
-      const jam = await queryClient.fetchQuery(ItchIO.jamQuery(url))
+      const imported = await queryClient.fetchQuery(ItchIO.jamQuery(url))
       const options = { shouldValidate: true, shouldDirty: true }
-      setValue('itch_io_url', jam.url, options)
-      setValue('name', jam.name, options)
-      setValue('starts_at', toDateTimeLocal(jam.starts_at), options)
-      setValue('ends_at', toDateTimeLocal(jam.ends_at), options)
-      toast.success('Dados preenchidos com o itch.io. Confira antes de criar a jam.')
+      setValue('itch_io_url', imported.url, options)
+      setValue('name', imported.name, options)
+      setValue('starts_at', toDateTimeLocal(imported.starts_at), options)
+      setValue('ends_at', toDateTimeLocal(imported.ends_at), options)
+      toast.success('Dados preenchidos com o itch.io. Confira antes de salvar.')
     } catch (error) {
       setError('itch_io_url', {
         type: 'server',
@@ -84,17 +92,26 @@ export function JamForm({ onSaved }: { onSaved: (jam: JamEvent) => void }) {
   }
 
   const onSubmit = handleSubmit(async (values) => {
-    try {
-      const jam = await create.mutateAsync({
-        name: values.name,
-        theme: values.theme || null,
-        description: values.description || null,
-        starts_at: fromDateTimeLocal(values.starts_at),
-        ends_at: fromDateTimeLocal(values.ends_at),
-        itch_io_url: values.itch_io_url || null,
-      })
-      toast.success('Jam criada.')
+    const input: JamInput = {
+      name: values.name,
+      theme: values.theme || null,
+      description: values.description || null,
+      starts_at: fromDateTimeLocal(values.starts_at),
+      ends_at: fromDateTimeLocal(values.ends_at),
+      itch_io_url: values.itch_io_url || null,
+    }
+    // An edit sends only what changed, so it doesn't undo what another admin saved meanwhile.
+    const changed = FIELDS.filter((field) => dirtyFields[field])
+    if (jam && changed.length === 0) {
       onSaved(jam)
+      return
+    }
+    try {
+      const saved = await save.mutateAsync(
+        jam ? Object.fromEntries(changed.map((field) => [field, input[field]])) : input,
+      )
+      toast.success(jam ? 'Jam atualizada.' : 'Jam criada.')
+      onSaved(saved)
     } catch (error) {
       const message = applyApiError(error, setError, FIELDS)
       if (message) toast.error(message)
@@ -156,14 +173,15 @@ export function JamForm({ onSaved }: { onSaved: (jam: JamEvent) => void }) {
       <FormField label="Descrição" error={errors.description} hint="Opcional.">
         <Textarea rows={5} {...register('description')} />
       </FormField>
-      <div className="flex justify-end">
-        <Button type="submit" disabled={create.isPending}>
-          {create.isPending ? (
+      <div className="flex justify-end gap-2">
+        {extraActions}
+        <Button type="submit" disabled={save.isPending}>
+          {save.isPending ? (
             <Spinner className="size-4" />
           ) : (
             <Check className="size-4" aria-hidden />
           )}
-          Criar jam
+          {jam ? 'Atualizar' : 'Criar jam'}
         </Button>
       </div>
     </form>
