@@ -5,6 +5,7 @@ import { JamHeader } from './jam-header'
 
 const jam: JamEvent = {
   id: 'jam-1',
+  slug: 'jam-de-verao',
   name: 'Jam de Verão',
   description: null,
   theme: null,

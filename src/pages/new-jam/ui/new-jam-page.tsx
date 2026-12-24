@@ -21,7 +21,7 @@ export function NewJamPage({ me }: { me: Account }) {
   return (
     <Card className="mx-auto max-w-2xl space-y-4 p-8">
       <h1 className="text-2xl font-extrabold">Nova jam</h1>
-      <JamForm onSaved={(jam) => navigate({ to: '/', search: { jam: jam.id } })} />
+      <JamForm onSaved={(jam) => navigate({ to: '/', search: { jam: jam.slug } })} />
     </Card>
   )
 }

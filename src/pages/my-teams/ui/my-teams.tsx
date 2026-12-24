@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Clock, FileText, Plus, Search } from 'lucide-react'
-import { ClosedBadge, type MyTeam } from '@/entities/team'
+import { ClosedBadge, teamRef, type MyTeam } from '@/entities/team'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 
@@ -86,7 +86,11 @@ function MyTeamRow({ team }: { team: MyTeam }) {
         )}
       </div>
       <Button asChild size="sm">
-        <Link to="/teams/$id" params={{ id: team.id }} aria-label={`Visualizar ${team.name}`}>
+        <Link
+          to="/jams/$jam/teams/$team"
+          params={teamRef(team)}
+          aria-label={`Visualizar ${team.name}`}
+        >
           <FileText className="size-4" aria-hidden /> Visualizar
         </Link>
       </Button>

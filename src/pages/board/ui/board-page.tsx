@@ -14,7 +14,13 @@ import { TeamDetailsDialog } from './team-details-dialog'
 const INTRO =
   'Nossa comunidade possui pessoas que, assim como você, estão buscando um time para colaborar.'
 
-export function BoardPage({ openTeamId, wantedJam }: { openTeamId?: string; wantedJam?: string }) {
+export function BoardPage({
+  openTeamSlug,
+  wantedJam,
+}: {
+  openTeamSlug?: string
+  wantedJam?: string
+}) {
   const { data: jams } = useSuspenseQuery(eventsQuery)
   // Kept here so the chosen skills survive switching jams.
   const [chosen, setChosen] = useState<string[] | null>(null)
@@ -25,7 +31,7 @@ export function BoardPage({ openTeamId, wantedJam }: { openTeamId?: string; want
       key={jam.id}
       jam={jam}
       jams={jams}
-      openTeamId={openTeamId}
+      openTeamSlug={openTeamSlug}
       chosen={chosen}
       onChoose={setChosen}
     />
@@ -44,17 +50,17 @@ function NoJams() {
 function JamBoard({
   jam,
   jams,
-  openTeamId,
+  openTeamSlug,
   chosen,
   onChoose,
 }: {
   jam: JamEvent
   jams: JamEvent[]
-  openTeamId?: string
+  openTeamSlug?: string
   chosen: string[] | null
   onChoose: (skills: string[]) => void
 }) {
-  const { data: teams } = useSuspenseQuery(eventTeamsQuery(jam.id))
+  const { data: teams } = useSuspenseQuery(eventTeamsQuery(jam.slug))
   const { data: me } = useMe()
   const navigate = useNavigate()
   const router = useRouter()
@@ -83,13 +89,13 @@ function JamBoard({
 
   const closeTeam = () => {
     if (openedFromBoard) router.history.back()
-    else void navigate({ to: '/', search: { jam: jam.id }, replace: true, resetScroll: false })
+    else void navigate({ to: '/', search: { jam: jam.slug }, replace: true, resetScroll: false })
   }
 
   const ended = jamStatus(jam) === 'ended'
   const createButton = (
     <Button asChild>
-      <Link to="/teams/new" search={{ jam: jam.id }}>
+      <Link to="/jams/$jam/teams/new" params={{ jam: jam.slug }}>
         <PlusCircle className="size-4" aria-hidden /> Crie seu time
       </Link>
     </Button>
@@ -151,10 +157,10 @@ function JamBoard({
         </ul>
       )}
 
-      {openTeamId && (
+      {openTeamSlug && (
         <TeamDetailsDialog
-          teamId={openTeamId}
-          summary={teams.find((t) => t.id === openTeamId)}
+          openTeam={{ jam: jam.slug, team: openTeamSlug }}
+          summary={teams.find((t) => t.slug === openTeamSlug)}
           onClose={closeTeam}
         />
       )}

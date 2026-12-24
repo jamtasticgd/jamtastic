@@ -15,6 +15,7 @@ const ana = { id: 'acc-1', name: 'Ana' }
 function summary(overrides: Partial<TeamSummary> = {}): TeamSummary {
   return {
     id: 't-1',
+    slug: 'pixel-pirates',
     name: 'Pixel Pirates',
     description: 'Um time de piratas.',
     approve_new_members: true,
@@ -24,6 +25,7 @@ function summary(overrides: Partial<TeamSummary> = {}): TeamSummary {
     owner: ana,
     event: {
       id: 'jam-1',
+      slug: 'jam-de-verao',
       name: 'Jam de Verão',
       starts_at: '2026-01-01T00:00:00Z',
       ends_at: '2099-01-01T00:00:00Z',
@@ -35,9 +37,15 @@ function summary(overrides: Partial<TeamSummary> = {}): TeamSummary {
 
 const teams = [
   summary(),
-  summary({ id: 't-2', name: 'Bardos do Byte', skills: ['code'] }),
-  summary({ id: 't-3', name: 'Café com Bugs', skills: ['art'], closed: true }),
-  summary({ id: 't-4', name: 'Tropa Livre', skills: [] }),
+  summary({ id: 't-2', slug: 'bardos-do-byte', name: 'Bardos do Byte', skills: ['code'] }),
+  summary({
+    id: 't-3',
+    slug: 'cafe-com-bugs',
+    name: 'Café com Bugs',
+    skills: ['art'],
+    closed: true,
+  }),
+  summary({ id: 't-4', slug: 'tropa-livre', name: 'Tropa Livre', skills: [] }),
 ]
 
 const detail: TeamDetail = {
@@ -53,6 +61,7 @@ const day = 24 * 60 * 60 * 1000
 const jams: JamEvent[] = [
   {
     id: 'jam-1',
+    slug: 'jam-de-verao',
     name: 'Jam de Verão',
     description: null,
     theme: 'Maré alta',
@@ -63,6 +72,7 @@ const jams: JamEvent[] = [
   },
   {
     id: 'jam-2',
+    slug: 'jam-de-outono',
     name: 'Jam de Outono',
     description: null,
     theme: null,
@@ -75,9 +85,11 @@ const jams: JamEvent[] = [
 const pastTeams = [
   summary({
     id: 't-9',
+    slug: 'veteranos',
     name: 'Veteranos',
     event: {
       id: 'jam-2',
+      slug: 'jam-de-outono',
       name: 'Jam de Outono',
       starts_at: '2020-01-01T00:00:00Z',
       ends_at: '2020-01-03T00:00:00Z',
@@ -101,9 +113,11 @@ describe('Home board', () => {
   beforeEach(() => {
     server.use(
       http.get(`${API}/events`, () => HttpResponse.json({ events: jams })),
-      http.get(`${API}/events/jam-1/teams`, () => HttpResponse.json({ teams })),
-      http.get(`${API}/events/jam-2/teams`, () => HttpResponse.json({ teams: pastTeams })),
-      http.get(`${API}/teams/t-1`, () => HttpResponse.json({ team: detail })),
+      http.get(`${API}/events/jam-de-verao/teams`, () => HttpResponse.json({ teams })),
+      http.get(`${API}/events/jam-de-outono/teams`, () => HttpResponse.json({ teams: pastTeams })),
+      http.get(`${API}/events/jam-de-verao/teams/pixel-pirates`, () =>
+        HttpResponse.json({ team: detail }),
+      ),
     )
   })
 
@@ -112,7 +126,7 @@ describe('Home board', () => {
 
     expect(await screen.findByRole('link', { name: /Crie seu time/ })).toHaveAttribute(
       'href',
-      '/teams/new?jam=jam-1',
+      '/jams/jam-de-verao/teams/new',
     )
     expect(screen.getByRole('heading', { name: 'Jam de Verão' })).toBeInTheDocument()
     expect(screen.getByText('Tema: Maré alta')).toBeInTheDocument()
@@ -134,17 +148,17 @@ describe('Home board', () => {
     expect(await screen.findByRole('link', { name: 'Detalhes: Veteranos' })).toBeInTheDocument()
     expect(screen.getByText('Encerrada')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Crie seu time/ })).not.toBeInTheDocument()
-    expect(history.location.search).toBe('?jam=jam-2')
+    expect(history.location.search).toBe('?jam=jam-de-outono')
   })
 
   it('shows in the modal that an ended jam takes no new members', async () => {
     server.use(
-      http.get(`${API}/teams/t-9`, () =>
+      http.get(`${API}/events/jam-de-outono/teams/veteranos`, () =>
         HttpResponse.json({ team: { ...detail, ...pastTeams[0], membership: null } }),
       ),
     )
     const user = userEvent.setup()
-    renderApp('/?jam=jam-2')
+    renderApp('/?jam=jam-de-outono')
 
     await user.click(await screen.findByRole('link', { name: 'Detalhes: Veteranos' }))
 
@@ -169,13 +183,13 @@ describe('Home board', () => {
 
   it('closes a modal opened by address alone by going to the board', async () => {
     const user = userEvent.setup()
-    const { history } = renderApp('/?team=t-1')
+    const { history } = renderApp('/?team=pixel-pirates')
 
     const dialog = await screen.findByRole('dialog', { name: 'Pixel Pirates' })
     await user.click(within(dialog).getByRole('button', { name: 'Fechar' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(history.location.search).toBe('?jam=jam-1')
+    expect(history.location.search).toBe('?jam=jam-de-verao')
   })
 
   it('opens the team in a modal with a shareable address and closes back to the list', async () => {
@@ -189,7 +203,7 @@ describe('Home board', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Pixel Pirates' })
     expect(await within(dialog).findByText('Bia')).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: 'Entre' })).toBeInTheDocument()
-    expect(history.location.pathname).toBe('/teams/t-1')
+    expect(history.location.pathname).toBe('/jams/jam-de-verao/teams/pixel-pirates')
 
     await user.click(within(dialog).getByRole('button', { name: 'Fechar' }))
 
@@ -202,7 +216,7 @@ describe('Home board', () => {
     expect(screen.queryByRole('link', { name: 'Detalhes: Bardos do Byte' })).not.toBeInTheDocument()
   })
 
-  it('ignores a team parameter that is not an id', async () => {
+  it('ignores a team parameter that is not a slug', async () => {
     renderApp('/?team=../me')
 
     expect(await screen.findByRole('link', { name: /Crie seu time/ })).toBeInTheDocument()
@@ -210,10 +224,34 @@ describe('Home board', () => {
   })
 
   it('shows the full team page when the address is opened directly', async () => {
-    renderApp('/teams/t-1')
+    renderApp('/jams/jam-de-verao/teams/pixel-pirates')
 
     expect(await screen.findByRole('heading', { name: /Pixel Pirates/ })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('sends an old team link, by id, to the current address', async () => {
+    server.use(http.get(`${API}/teams/t-1`, () => HttpResponse.json({ team: detail })))
+    const { history } = renderApp('/teams/t-1')
+
+    expect(await screen.findByRole('heading', { name: /Pixel Pirates/ })).toBeInTheDocument()
+    expect(history.location.pathname).toBe('/jams/jam-de-verao/teams/pixel-pirates')
+  })
+
+  it('says so when an old team link leads nowhere', async () => {
+    server.use(
+      http.get(`${API}/teams/t-0`, () => HttpResponse.json({ error: 'x' }, { status: 404 })),
+    )
+    renderApp('/teams/t-0')
+
+    expect(await screen.findByRole('heading', { name: 'Time não encontrado' })).toBeInTheDocument()
+  })
+
+  it("shows the jam on the board when a team's address is cut down to its jam", async () => {
+    const { history } = renderApp('/jams/jam-de-outono')
+
+    expect(await screen.findByRole('link', { name: 'Detalhes: Veteranos' })).toBeInTheDocument()
+    expect(history.location.search).toBe('?jam=jam-de-outono')
   })
 
   it('creates a team only from a chosen jam', async () => {
@@ -223,18 +261,18 @@ describe('Home board', () => {
         HttpResponse.json({ account: { id: 'acc-1', name: 'Ana', skills: [] } }),
       ),
     )
-    renderApp('/teams/new')
+    renderApp('/jams/nenhuma/teams/new')
 
     expect(
       await screen.findByRole('heading', { name: 'Escolha uma jam para criar seu time' }),
     ).toBeInTheDocument()
     cleanup()
 
-    renderApp('/teams/new?jam=jam-1')
+    renderApp('/jams/jam-de-verao/teams/new')
     expect(await screen.findByLabelText('Meu time se chama')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Jam de Verão' })).toHaveAttribute(
       'href',
-      '/?jam=jam-1',
+      '/?jam=jam-de-verao',
     )
   })
 })

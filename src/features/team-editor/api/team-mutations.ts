@@ -1,6 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { eventsQuery } from '@/entities/jam'
-import { teamKeys, type TeamDetail } from '@/entities/team'
+import {
+  eventTeamsPath,
+  teamKeys,
+  teamPath,
+  teamRef,
+  type TeamDetail,
+  type TeamRef,
+} from '@/entities/team'
 import { api } from '@/shared/api/client'
 import type { TeamInput } from '../model/types'
 
@@ -11,28 +18,28 @@ function invalidateTeamLists(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: eventsQuery.queryKey })
 }
 
-/** Creates a team in `eventId`, or updates team `id`. */
-export function useSaveTeam(id?: string) {
+/** Creates a team in the jam `eventSlug`, or updates the team `ref`. */
+export function useSaveTeam(ref?: TeamRef) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ team, eventId }: { team: TeamInput; eventId?: string }) => {
-      if (!id && !eventId) throw new Error('A new team needs the jam it belongs to.')
-      const path = id ? `/teams/${id}` : `/events/${encodeURIComponent(eventId ?? '')}/teams`
+    mutationFn: async ({ team, eventSlug }: { team: TeamInput; eventSlug?: string }) => {
+      if (!ref && !eventSlug) throw new Error('A new team needs the jam it belongs to.')
+      const path = ref ? teamPath(ref) : eventTeamsPath(eventSlug ?? '')
       return (
-        await api<{ team: TeamDetail }>(path, { method: id ? 'PATCH' : 'POST', body: { team } })
+        await api<{ team: TeamDetail }>(path, { method: ref ? 'PATCH' : 'POST', body: { team } })
       ).team
     },
     onSuccess: (team) => {
-      qc.setQueryData(teamKeys.detail(team.id), team)
+      qc.setQueryData(teamKeys.detail(teamRef(team)), team)
       invalidateTeamLists(qc)
     },
   })
 }
 
-export function useDeleteTeam(id: string) {
+export function useDeleteTeam(ref: TeamRef) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: () => api(`/teams/${id}`, { method: 'DELETE' }),
+    mutationFn: () => api(teamPath(ref), { method: 'DELETE' }),
     onSuccess: () => invalidateTeamLists(qc),
   })
 }

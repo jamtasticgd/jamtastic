@@ -14,7 +14,7 @@ export function JamPicker({ jams, selectedId }: { jams: JamEvent[]; selectedId: 
           <Link
             key={jam.id}
             to="/"
-            search={{ jam: jam.id }}
+            search={{ jam: jam.slug }}
             resetScroll={false}
             aria-current={selected ? 'page' : undefined}
             className={cn(

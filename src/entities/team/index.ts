@@ -1,4 +1,13 @@
-export { eventTeamsQuery, myTeamsQuery, teamKeys, teamQuery } from './api/teams'
+export {
+  eventTeamsPath,
+  eventTeamsQuery,
+  myTeamsQuery,
+  teamByIdQuery,
+  teamKeys,
+  teamPath,
+  teamQuery,
+} from './api/teams'
+export { teamPagePath, teamRef, type TeamRef } from './model/team-ref'
 export type {
   Membership,
   MyTeam,

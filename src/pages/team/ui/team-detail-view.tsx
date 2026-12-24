@@ -4,7 +4,14 @@ import { Check, Clock, Crown, LogOut, Trash2, UserMinus, UserPlus, X } from 'luc
 import { toast } from 'sonner'
 import { JAM_ENDED_MEMBERS_MESSAGE, JamLink, jamStatus } from '@/entities/jam'
 import { SkillPicker } from '@/entities/skill'
-import { ClosedBadge, teamKeys, type TeamDetail, type TeamMember } from '@/entities/team'
+import {
+  ClosedBadge,
+  teamKeys,
+  teamPagePath,
+  teamRef,
+  type TeamDetail,
+  type TeamMember,
+} from '@/entities/team'
 import { TeamForm, useDeleteTeam } from '@/features/team-editor'
 import { useApproveMembership, useJoinTeam, useRemoveMembership } from '@/features/team-membership'
 import { ApiError } from '@/shared/api/client'
@@ -22,10 +29,11 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
   const authenticated = useIsAuthenticated()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const join = useJoinTeam(team.id)
-  const remove = useRemoveMembership(team.id)
-  const approve = useApproveMembership(team.id)
-  const deleteTeam = useDeleteTeam(team.id)
+  const ref = teamRef(team)
+  const join = useJoinTeam(ref)
+  const remove = useRemoveMembership(ref)
+  const approve = useApproveMembership(ref)
+  const deleteTeam = useDeleteTeam(ref)
 
   const membership = team.membership
   const isOwner = authenticated && membership?.kind === 'admin'
@@ -69,8 +77,8 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
               onConfirm={() =>
                 run(async () => {
                   await deleteTeam.mutateAsync()
-                  await navigate({ to: '/', search: { jam: team.event.id } })
-                  queryClient.removeQueries({ queryKey: teamKeys.detail(team.id) })
+                  await navigate({ to: '/', search: { jam: team.event.slug } })
+                  queryClient.removeQueries({ queryKey: teamKeys.detail(ref) })
                 }, 'Time excluído.')
               }
             />
@@ -204,7 +212,7 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
           <p className="text-sm">
             <Link
               to="/login"
-              search={{ redirect: `/teams/${team.id}` }}
+              search={{ redirect: teamPagePath(ref) }}
               className="font-medium text-secondary hover:underline"
             >
               Entre

@@ -1,9 +1,10 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { JamLink, jamStatus, type JamEvent } from '@/entities/jam'
+import { teamRef } from '@/entities/team'
 import { TeamForm } from '@/features/team-editor'
 import { Card } from '@/shared/ui/card'
 
-/** Creates a team in `jam`, or explains why it can't (no jam chosen, or it has ended). */
+/** Creates a team in `jam`, or explains why it can't (there is no such jam, or it has ended). */
 export function NewTeamPage({ jam }: { jam?: JamEvent }) {
   const navigate = useNavigate()
 
@@ -27,8 +28,10 @@ export function NewTeamPage({ jam }: { jam?: JamEvent }) {
         <JamLink jam={jam} />
       </p>
       <TeamForm
-        jamId={jam.id}
-        onSaved={(team) => navigate({ to: '/teams/$id/created', params: { id: team.id } })}
+        jamSlug={jam.slug}
+        onSaved={(team) =>
+          navigate({ to: '/jams/$jam/teams/$team/created', params: teamRef(team) })
+        }
       />
     </Card>
   )
