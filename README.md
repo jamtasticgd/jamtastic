@@ -98,3 +98,7 @@ e refaz a requisição. Se o refresh falhar, a sessão é encerrada e o usuário
 
 `npm run build` gera `dist/`, um site estático. Configure o servidor para responder `index.html`
 em qualquer rota (SPA fallback).
+
+## Licença
+
+Código aberto sob a [licença MIT](LICENSE).
