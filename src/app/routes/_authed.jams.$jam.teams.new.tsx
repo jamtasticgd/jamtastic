@@ -5,10 +5,7 @@ import { skillsQuery } from '@/entities/skill'
 import { NewTeamPage } from '@/pages/new-team'
 import { PageSpinner } from '@/shared/ui/spinner'
 
-export const Route = createFileRoute('/_authed/teams/new')({
-  validateSearch: (search: Record<string, unknown>): { jam?: string } => ({
-    jam: typeof search.jam === 'string' && /^[\w-]+$/.test(search.jam) ? search.jam : undefined,
-  }),
+export const Route = createFileRoute('/_authed/jams/$jam/teams/new')({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
       queryClient.ensureQueryData({ ...eventsQuery, revalidateIfStale: true }),
@@ -16,8 +13,8 @@ export const Route = createFileRoute('/_authed/teams/new')({
     ]),
   pendingComponent: PageSpinner,
   component: function NewTeamRoute() {
-    const { jam: jamId } = Route.useSearch()
+    const { jam: slug } = Route.useParams()
     const { data: jams } = useSuspenseQuery(eventsQuery)
-    return <NewTeamPage jam={jams.find((j) => j.id === jamId)} />
+    return <NewTeamPage jam={jams.find((j) => j.slug === slug)} />
   },
 })

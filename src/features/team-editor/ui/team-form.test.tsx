@@ -11,17 +11,19 @@ describe('TeamForm (new team)', () => {
     setTokens({ access_token: 'a', refresh_token: 'r' })
     let body: { team: Record<string, unknown> } | undefined
     server.use(
-      http.post(`${API}/events/jam-1/teams`, async ({ request }) => {
+      http.post(`${API}/events/jam-de-verao/teams`, async ({ request }) => {
         body = (await request.json()) as { team: Record<string, unknown> }
         return HttpResponse.json(
           {
             team: {
               id: 't-9',
+              slug: 'pixel-pirates',
               ...body.team,
               members_count: 1,
               owner: { id: 'a', name: 'Ana' },
               event: {
                 id: 'jam-1',
+                slug: 'jam-de-verao',
                 name: 'Jam de Verão',
                 starts_at: '2026-01-01T00:00:00Z',
                 ends_at: '2099-01-01T00:00:00Z',
@@ -36,7 +38,7 @@ describe('TeamForm (new team)', () => {
       }),
     )
     const onSaved = vi.fn()
-    renderWithRouter(<TeamForm jamId="jam-1" onSaved={onSaved} />)
+    renderWithRouter(<TeamForm jamSlug="jam-de-verao" onSaved={onSaved} />)
     await userEvent.type(await screen.findByLabelText('Meu time se chama'), 'Pixel Pirates')
     await userEvent.type(screen.getByLabelText('Pretendemos fazer'), 'Um jogo')
     expect(screen.getByText('E por isso procuramos pessoas com habilidades em')).toBeInTheDocument()

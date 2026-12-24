@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { teamKeys, type Membership } from '@/entities/team'
+import { teamKeys, teamPath, type Membership, type TeamRef } from '@/entities/team'
 import { api } from '@/shared/api/client'
 
 function useMembershipMutation<V, R>(fn: (v: V) => Promise<R>) {
@@ -10,22 +10,22 @@ function useMembershipMutation<V, R>(fn: (v: V) => Promise<R>) {
   })
 }
 
-export function useJoinTeam(teamId: string) {
+export function useJoinTeam(ref: TeamRef) {
   return useMembershipMutation(
     async () =>
-      (await api<{ membership: Membership }>(`/teams/${teamId}/memberships`, { method: 'POST' }))
+      (await api<{ membership: Membership }>(`${teamPath(ref)}/memberships`, { method: 'POST' }))
         .membership,
   )
 }
 
-export function useRemoveMembership(teamId: string) {
+export function useRemoveMembership(ref: TeamRef) {
   return useMembershipMutation((membershipId: string) =>
-    api(`/teams/${teamId}/memberships/${membershipId}`, { method: 'DELETE' }),
+    api(`${teamPath(ref)}/memberships/${membershipId}`, { method: 'DELETE' }),
   )
 }
 
-export function useApproveMembership(teamId: string) {
+export function useApproveMembership(ref: TeamRef) {
   return useMembershipMutation((membershipId: string) =>
-    api(`/teams/${teamId}/memberships/${membershipId}/approval`, { method: 'POST' }),
+    api(`${teamPath(ref)}/memberships/${membershipId}/approval`, { method: 'POST' }),
   )
 }

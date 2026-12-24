@@ -16,6 +16,7 @@ const ownerMember: TeamMember = { id: 'm-1', kind: 'admin', approved: true, acco
 function team(overrides: Partial<TeamDetail> = {}): TeamDetail {
   return {
     id: 't-1',
+    slug: 'pixel-pirates',
     name: 'Pixel Pirates',
     description: 'Um time de piratas.',
     approve_new_members: true,
@@ -25,6 +26,7 @@ function team(overrides: Partial<TeamDetail> = {}): TeamDetail {
     owner: ana,
     event: {
       id: 'jam-1',
+      slug: 'jam-de-verao',
       name: 'Jam de Verão',
       starts_at: '2026-01-01T00:00:00Z',
       ends_at: '2099-01-01T00:00:00Z',
@@ -96,7 +98,7 @@ describe('TeamDetailView', () => {
     login()
     let joined = false
     server.use(
-      http.post(`${API}/teams/t-1/memberships`, () => {
+      http.post(`${API}/events/jam-de-verao/teams/pixel-pirates/memberships`, () => {
         joined = true
         return HttpResponse.json(
           { membership: { id: 'm-9', kind: 'member', approved: false } },
@@ -126,6 +128,7 @@ describe('TeamDetailView', () => {
         team={team({
           event: {
             id: 'jam-2',
+            slug: 'jam-de-outono',
             name: 'Jam de Outono',
             starts_at: '2020-01-01T00:00:00Z',
             ends_at: '2020-01-03T00:00:00Z',
@@ -145,6 +148,7 @@ describe('TeamDetailView', () => {
         team={team({
           event: {
             id: 'jam-2',
+            slug: 'jam-de-outono',
             name: 'Jam de Outono',
             starts_at: '2020-01-01T00:00:00Z',
             ends_at: '2020-01-03T00:00:00Z',
@@ -166,6 +170,7 @@ describe('TeamDetailView', () => {
         team={team({
           event: {
             id: 'jam-2',
+            slug: 'jam-de-outono',
             name: 'Jam de Outono',
             starts_at: '2020-01-01T00:00:00Z',
             ends_at: '2020-01-03T00:00:00Z',
@@ -191,7 +196,7 @@ describe('TeamDetailView', () => {
     const membership: Membership = { id: 'm-9', kind: 'member', approved: false }
     let cancelled = false
     server.use(
-      http.delete(`${API}/teams/t-1/memberships/m-9`, () => {
+      http.delete(`${API}/events/jam-de-verao/teams/pixel-pirates/memberships/m-9`, () => {
         cancelled = true
         return new HttpResponse(null, { status: 204 })
       }),
@@ -208,7 +213,7 @@ describe('TeamDetailView', () => {
     const membership: Membership = { id: 'm-5', kind: 'member', approved: true }
     let left = false
     server.use(
-      http.delete(`${API}/teams/t-1/memberships/m-5`, () => {
+      http.delete(`${API}/events/jam-de-verao/teams/pixel-pirates/memberships/m-5`, () => {
         left = true
         return new HttpResponse(null, { status: 204 })
       }),
@@ -236,14 +241,20 @@ describe('TeamDetailView', () => {
     const approved: string[] = []
     const removed: string[] = []
     server.use(
-      http.post(`${API}/teams/t-1/memberships/:id/approval`, ({ params }) => {
-        approved.push(String(params.id))
-        return HttpResponse.json({ membership: {} })
-      }),
-      http.delete(`${API}/teams/t-1/memberships/:id`, ({ params }) => {
-        removed.push(String(params.id))
-        return new HttpResponse(null, { status: 204 })
-      }),
+      http.post(
+        `${API}/events/jam-de-verao/teams/pixel-pirates/memberships/:id/approval`,
+        ({ params }) => {
+          approved.push(String(params.id))
+          return HttpResponse.json({ membership: {} })
+        },
+      ),
+      http.delete(
+        `${API}/events/jam-de-verao/teams/pixel-pirates/memberships/:id`,
+        ({ params }) => {
+          removed.push(String(params.id))
+          return new HttpResponse(null, { status: 204 })
+        },
+      ),
     )
     renderWithRouter(
       <TeamDetailView
@@ -278,6 +289,7 @@ describe('TeamDetailView', () => {
         team={team({
           event: {
             id: 'jam-2',
+            slug: 'jam-de-outono',
             name: 'Jam de Outono',
             starts_at: '2020-01-01T00:00:00Z',
             ends_at: '2020-01-03T00:00:00Z',
@@ -312,7 +324,7 @@ describe('TeamDetailView', () => {
     login()
     let body: { team: Record<string, unknown> } | undefined
     server.use(
-      http.patch(`${API}/teams/t-1`, async ({ request }) => {
+      http.patch(`${API}/events/jam-de-verao/teams/pixel-pirates`, async ({ request }) => {
         body = (await request.json()) as { team: Record<string, unknown> }
         return HttpResponse.json({ team: team({ ...body.team, membership: null }) })
       }),
@@ -338,7 +350,7 @@ describe('TeamDetailView', () => {
     login()
     let deleted = false
     server.use(
-      http.delete(`${API}/teams/t-1`, () => {
+      http.delete(`${API}/events/jam-de-verao/teams/pixel-pirates`, () => {
         deleted = true
         return new HttpResponse(null, { status: 204 })
       }),
@@ -361,10 +373,13 @@ describe('TeamDetailView', () => {
     login()
     const removed: string[] = []
     server.use(
-      http.delete(`${API}/teams/t-1/memberships/:id`, ({ params }) => {
-        removed.push(String(params.id))
-        return new HttpResponse(null, { status: 204 })
-      }),
+      http.delete(
+        `${API}/events/jam-de-verao/teams/pixel-pirates/memberships/:id`,
+        ({ params }) => {
+          removed.push(String(params.id))
+          return new HttpResponse(null, { status: 204 })
+        },
+      ),
     )
     renderWithRouter(
       <TeamDetailView

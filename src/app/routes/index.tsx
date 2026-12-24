@@ -12,13 +12,13 @@ interface BoardSearch {
   jam?: string
 }
 
-const id = (value: unknown) =>
+const slug = (value: unknown) =>
   typeof value === 'string' && /^[\w-]+$/.test(value) ? value : undefined
 
 export const Route = createFileRoute('/')({
   validateSearch: (search: Record<string, unknown>): BoardSearch => ({
-    team: id(search.team),
-    jam: id(search.jam),
+    team: slug(search.team),
+    jam: slug(search.jam),
   }),
   loaderDeps: ({ search }) => ({ jam: search.jam }),
   loader: async ({ context: { queryClient }, deps }) => {
@@ -29,11 +29,11 @@ export const Route = createFileRoute('/')({
     ])
     const jam = pickJam(jams, deps.jam)
     if (jam)
-      await queryClient.ensureQueryData({ ...eventTeamsQuery(jam.id), revalidateIfStale: true })
+      await queryClient.ensureQueryData({ ...eventTeamsQuery(jam.slug), revalidateIfStale: true })
   },
   pendingComponent: PageSpinner,
   component: function Board() {
     const { team, jam } = Route.useSearch()
-    return <BoardPage openTeamId={team} wantedJam={jam} />
+    return <BoardPage openTeamSlug={team} wantedJam={jam} />
   },
 })

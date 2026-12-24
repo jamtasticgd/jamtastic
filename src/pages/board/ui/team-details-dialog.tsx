@@ -4,7 +4,15 @@ import { Clock, Crown, ExternalLink, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { JAM_ENDED_MEMBERS_MESSAGE, JamLink, jamStatus } from '@/entities/jam'
 import { SkillList } from '@/entities/skill'
-import { ClosedBadge, teamQuery, type TeamDetail, type TeamSummary } from '@/entities/team'
+import {
+  ClosedBadge,
+  teamPagePath,
+  teamQuery,
+  teamRef,
+  type TeamDetail,
+  type TeamRef,
+  type TeamSummary,
+} from '@/entities/team'
 import { useJoinTeam, useRemoveMembership } from '@/features/team-membership'
 import { ApiError } from '@/shared/api/client'
 import { useIsAuthenticated } from '@/shared/api/session'
@@ -13,14 +21,14 @@ import { Dialog } from '@/shared/ui/dialog'
 import { Spinner } from '@/shared/ui/spinner'
 
 interface Props {
-  teamId: string
+  openTeam: TeamRef
   /** The card's data, shown while the full team loads. */
   summary?: TeamSummary
   onClose: () => void
 }
 
-export function TeamDetailsDialog({ teamId, summary, onClose }: Props) {
-  const { data: team, isError, error } = useQuery(teamQuery(teamId))
+export function TeamDetailsDialog({ openTeam, summary, onClose }: Props) {
+  const { data: team, isError, error } = useQuery(teamQuery(openTeam))
   const title = team?.name ?? summary?.name ?? 'Time'
 
   return (
@@ -84,8 +92,9 @@ function TeamDetails({ team }: { team: TeamDetail }) {
 
 function TeamAction({ team }: { team: TeamDetail }) {
   const authenticated = useIsAuthenticated()
-  const join = useJoinTeam(team.id)
-  const remove = useRemoveMembership(team.id)
+  const ref = teamRef(team)
+  const join = useJoinTeam(ref)
+  const remove = useRemoveMembership(ref)
   const membership = team.membership
 
   const run = async (action: () => Promise<unknown>, success: string) => {
@@ -99,7 +108,7 @@ function TeamAction({ team }: { team: TeamDetail }) {
 
   const pageLink = (
     <Button asChild variant="outline">
-      <Link to="/teams/$id" params={{ id: team.id }}>
+      <Link to="/jams/$jam/teams/$team" params={ref}>
         <ExternalLink className="size-4" aria-hidden /> Ver página do time
       </Link>
     </Button>
@@ -138,7 +147,7 @@ function TeamAction({ team }: { team: TeamDetail }) {
       <p className="text-sm">
         <Link
           to="/login"
-          search={{ redirect: `/teams/${team.id}` }}
+          search={{ redirect: teamPagePath(ref) }}
           className="font-medium text-secondary hover:underline"
         >
           Entre

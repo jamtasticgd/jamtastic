@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { FileText, User, UserX } from 'lucide-react'
 import { SkillList } from '@/entities/skill'
-import type { TeamSummary } from '@/entities/team'
+import { teamRef, type TeamSummary } from '@/entities/team'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { cn, excerpt } from '@/shared/lib/utils'
@@ -48,8 +48,8 @@ export function TeamCard({ team }: { team: TeamSummary }) {
         <Button asChild variant={team.closed ? 'danger' : 'primary'} size="sm">
           <Link
             to="/"
-            search={(prev) => ({ ...prev, team: team.id })}
-            mask={{ to: '/teams/$id', params: { id: team.id }, unmaskOnReload: true }}
+            search={(prev) => ({ ...prev, jam: team.event.slug, team: team.slug })}
+            mask={{ to: '/jams/$jam/teams/$team', params: teamRef(team), unmaskOnReload: true }}
             resetScroll={false}
             state={(prev) => ({ ...prev, fromBoard: true })}
             aria-label={`${team.closed ? 'Fechado' : 'Detalhes'}: ${team.name}`}

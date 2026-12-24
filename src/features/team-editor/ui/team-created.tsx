@@ -4,10 +4,10 @@ import { toast } from 'sonner'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
-import type { TeamDetail } from '@/entities/team'
+import { teamPagePath, teamRef, type TeamDetail } from '@/entities/team'
 
 export function TeamCreated({ team }: { team: TeamDetail }) {
-  const link = `${window.location.origin}/teams/${team.id}`
+  const link = `${window.location.origin}${teamPagePath(teamRef(team))}`
 
   const copy = async () => {
     try {
@@ -37,7 +37,7 @@ export function TeamCreated({ team }: { team: TeamDetail }) {
         </div>
       </div>
       <Button asChild>
-        <Link to="/teams/$id" params={{ id: team.id }}>
+        <Link to="/jams/$jam/teams/$team" params={teamRef(team)}>
           Ok!
         </Link>
       </Button>

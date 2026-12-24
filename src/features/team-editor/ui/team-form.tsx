@@ -10,7 +10,7 @@ import { Input, Textarea } from '@/shared/ui/input'
 import { Check } from 'lucide-react'
 import { Spinner } from '@/shared/ui/spinner'
 import { applyApiError } from '@/shared/lib/forms'
-import type { TeamDetail } from '@/entities/team'
+import { teamRef, type TeamDetail } from '@/entities/team'
 import { useSaveTeam } from '../api/team-mutations'
 
 const schema = z.object({
@@ -24,8 +24,8 @@ type Values = z.infer<typeof schema>
 
 interface Props {
   team?: TeamDetail
-  /** When creating: the jam the team is made for. */
-  jamId?: string
+  /** When creating: the slug of the jam the team is made for. */
+  jamSlug?: string
   onSaved: (team: TeamDetail) => void
   children?: ReactNode
   extraActions?: ReactNode
@@ -44,8 +44,8 @@ function Switch({ label, ...props }: { label: string } & React.ComponentProps<'i
   )
 }
 
-export function TeamForm({ team, jamId, onSaved, children, extraActions }: Props) {
-  const save = useSaveTeam(team?.id)
+export function TeamForm({ team, jamSlug, onSaved, children, extraActions }: Props) {
+  const save = useSaveTeam(team && teamRef(team))
   const {
     register,
     control,
@@ -65,7 +65,7 @@ export function TeamForm({ team, jamId, onSaved, children, extraActions }: Props
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const saved = await save.mutateAsync({ team: values, eventId: jamId })
+      const saved = await save.mutateAsync({ team: values, eventSlug: jamSlug })
       toast.success(team ? 'Time atualizado.' : 'Time criado.')
       onSaved(saved)
     } catch (error) {

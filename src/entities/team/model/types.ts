@@ -6,6 +6,7 @@ export interface Owner {
 /** The jam a team belongs to, as the API embeds it in a team. */
 export interface TeamJam {
   id: string
+  slug: string
   name: string
   starts_at: string
   ends_at: string
@@ -13,6 +14,8 @@ export interface TeamJam {
 
 export interface TeamSummary {
   id: string
+  /** Unique only within the team's jam: see `TeamRef`. */
+  slug: string
   name: string
   description: string
   approve_new_members: boolean
