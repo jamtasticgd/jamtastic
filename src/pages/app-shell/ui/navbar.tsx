@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { CalendarCog, CalendarPlus, LogOut, User, Users } from 'lucide-react'
 import { useMe } from '@/entities/account'
@@ -12,6 +13,7 @@ import {
 } from '@/shared/ui/dropdown-menu'
 
 export function Navbar() {
+  const { t } = useTranslation()
   const authenticated = useIsAuthenticated()
   const { data: me } = useMe()
   const navigate = useNavigate()
@@ -31,25 +33,25 @@ export function Navbar() {
                     variant="ghost"
                     size="icon"
                     className="rounded-full bg-white/30"
-                    aria-label={me ? `Menu do usuário, ${me.name}` : 'Menu do usuário'}
+                    aria-label={me ? t('nav.userMenuOf', { name: me.name }) : t('nav.userMenu')}
                   >
                     <User className="size-5" aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem onSelect={() => navigate({ to: '/me' })}>
-                    <User className="size-4" aria-hidden /> Meu perfil
+                    <User className="size-4" aria-hidden /> {t('nav.profile')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => navigate({ to: '/me/teams' })}>
-                    <Users className="size-4" aria-hidden /> Meus times
+                    <Users className="size-4" aria-hidden /> {t('nav.myTeams')}
                   </DropdownMenuItem>
                   {me?.admin && (
                     <>
                       <DropdownMenuItem onSelect={() => navigate({ to: '/jams' })}>
-                        <CalendarCog className="size-4" aria-hidden /> Gerenciar jams
+                        <CalendarCog className="size-4" aria-hidden /> {t('nav.manageJams')}
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => navigate({ to: '/jams/new' })}>
-                        <CalendarPlus className="size-4" aria-hidden /> Nova jam
+                        <CalendarPlus className="size-4" aria-hidden /> {t('nav.newJam')}
                       </DropdownMenuItem>
                     </>
                   )}
@@ -60,7 +62,7 @@ export function Navbar() {
                       await navigate({ to: '/' })
                     }}
                   >
-                    <LogOut className="size-4" aria-hidden /> Sair
+                    <LogOut className="size-4" aria-hidden /> {t('nav.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -68,10 +70,10 @@ export function Navbar() {
           ) : (
             <>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/login">Entrar</Link>
+                <Link to="/login">{t('nav.login')}</Link>
               </Button>
               <Button asChild size="sm">
-                <Link to="/signup">Cadastrar</Link>
+                <Link to="/signup">{t('nav.signup')}</Link>
               </Button>
             </>
           )}

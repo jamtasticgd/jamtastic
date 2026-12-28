@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { Clock, FileText, Plus, Search } from 'lucide-react'
 import { ClosedBadge, teamRef, type MyTeam } from '@/entities/team'
@@ -5,34 +6,35 @@ import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 
 export function MyTeams({ teams }: { teams: MyTeam[] }) {
+  const { t } = useTranslation()
   const owned = teams.filter((t) => t.membership.kind === 'admin')
   const joined = teams.filter((t) => t.membership.kind !== 'admin')
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-extrabold">Meus times</h1>
+      <h1 className="text-3xl font-extrabold">{t('myTeams.title')}</h1>
       <div className="grid gap-8 md:grid-cols-2">
         <TeamSection
-          title="Criados por mim"
+          title={t('myTeams.owned')}
           teams={owned}
           empty={
-            <EmptyState text="Você ainda não criou nenhum time.">
+            <EmptyState text={t('myTeams.ownedEmpty')}>
               <Button asChild size="sm">
                 <Link to="/">
-                  <Plus className="size-4" aria-hidden /> Criar time
+                  <Plus className="size-4" aria-hidden /> {t('myTeams.create')}
                 </Link>
               </Button>
             </EmptyState>
           }
         />
         <TeamSection
-          title="Participando"
+          title={t('myTeams.joined')}
           teams={joined}
           empty={
-            <EmptyState text="Você ainda não participa de nenhum time.">
+            <EmptyState text={t('myTeams.joinedEmpty')}>
               <Button asChild variant="outline" size="sm">
                 <Link to="/">
-                  <Search className="size-4" aria-hidden /> Encontrar um time
+                  <Search className="size-4" aria-hidden /> {t('myTeams.find')}
                 </Link>
               </Button>
             </EmptyState>
@@ -71,6 +73,7 @@ function TeamSection({
 }
 
 function MyTeamRow({ team }: { team: MyTeam }) {
+  const { t } = useTranslation()
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -81,7 +84,7 @@ function MyTeamRow({ team }: { team: MyTeam }) {
         {team.closed && <ClosedBadge />}
         {!team.membership.approved && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/30 px-3 py-1 text-sm font-medium">
-            <Clock className="size-4" aria-hidden /> Aguardando aprovação
+            <Clock className="size-4" aria-hidden /> {t('team.awaitingApproval')}
           </span>
         )}
       </div>
@@ -89,9 +92,9 @@ function MyTeamRow({ team }: { team: MyTeam }) {
         <Link
           to="/jams/$jam/teams/$team"
           params={teamRef(team)}
-          aria-label={`Visualizar ${team.name}`}
+          aria-label={t('myTeams.viewNamed', { name: team.name })}
         >
-          <FileText className="size-4" aria-hidden /> Visualizar
+          <FileText className="size-4" aria-hidden /> {t('myTeams.view')}
         </Link>
       </Button>
     </Card>

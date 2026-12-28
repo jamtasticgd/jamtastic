@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { jamStatus } from '../model/status'
 import type { JamEvent } from '../model/types'
@@ -5,9 +6,10 @@ import { cn } from '@/shared/lib/utils'
 
 /** The row of jams on the home page; the selected one is marked as current. */
 export function JamPicker({ jams, selectedId }: { jams: JamEvent[]; selectedId: string }) {
+  const { t } = useTranslation()
   if (jams.length < 2) return null
   return (
-    <nav aria-label="Jams" className="flex flex-wrap justify-center gap-2">
+    <nav aria-label={t('jam.picker')} className="flex flex-wrap justify-center gap-2">
       {jams.map((jam) => {
         const selected = jam.id === selectedId
         return (

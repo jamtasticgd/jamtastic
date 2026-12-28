@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { PlusCircle } from 'lucide-react'
@@ -10,9 +11,6 @@ import { Button } from '@/shared/ui/button'
 import { pickJam } from '../model/pick-jam'
 import { TeamCard } from './team-card'
 import { TeamDetailsDialog } from './team-details-dialog'
-
-const INTRO =
-  'Nossa comunidade possui pessoas que, assim como você, estão buscando um time para colaborar.'
 
 export function BoardPage({
   openTeamSlug,
@@ -39,10 +37,11 @@ export function BoardPage({
 }
 
 function NoJams() {
+  const { t } = useTranslation()
   return (
     <section className="space-y-4 py-12 text-center">
-      <h1 className="mx-auto max-w-3xl text-2xl font-semibold sm:text-3xl">{INTRO}</h1>
-      <p className="text-ink/70">Ainda não há nenhuma jam. Volte em breve!</p>
+      <h1 className="mx-auto max-w-3xl text-2xl font-semibold sm:text-3xl">{t('board.intro')}</h1>
+      <p className="text-ink/70">{t('board.noJams')}</p>
     </section>
   )
 }
@@ -60,6 +59,7 @@ function JamBoard({
   chosen: string[] | null
   onChoose: (skills: string[]) => void
 }) {
+  const { t } = useTranslation()
   const { data: teams } = useSuspenseQuery(eventTeamsQuery(jam.slug))
   const { data: me } = useMe()
   const navigate = useNavigate()
@@ -96,30 +96,28 @@ function JamBoard({
   const createButton = (
     <Button asChild>
       <Link to="/jams/$jam/teams/new" params={{ jam: jam.slug }}>
-        <PlusCircle className="size-4" aria-hidden /> Crie seu time
+        <PlusCircle className="size-4" aria-hidden /> {t('board.createTeam')}
       </Link>
     </Button>
   )
-  const picker = <SkillPicker label="Eu tenho habilidades com" value={filter} onChange={onChoose} />
+  const picker = <SkillPicker label={t('board.mySkills')} value={filter} onChange={onChoose} />
 
   return (
     <div className="space-y-8">
       <section ref={introRef} className="space-y-5 text-center">
-        <h1 className="mx-auto max-w-3xl text-2xl font-semibold sm:text-3xl">{INTRO}</h1>
+        <h1 className="mx-auto max-w-3xl text-2xl font-semibold sm:text-3xl">{t('board.intro')}</h1>
         <JamPicker jams={jams} selectedId={jam.id} />
         <JamHeader jam={jam} />
         {ended ? (
-          <p className="text-ink/70">
-            Esta jam já terminou. Veja abaixo os times que participaram.
-          </p>
+          <p className="text-ink/70">{t('board.jamEnded')}</p>
         ) : (
           <>
             {createButton}
-            <p className="text-xl">ou encontre um</p>
+            <p className="text-xl">{t('board.orFindOne')}</p>
           </>
         )}
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <span className="text-lg font-medium">Eu tenho habilidades com</span>
+          <span className="text-lg font-medium">{t('board.mySkills')}</span>
           {picker}
         </div>
       </section>
@@ -130,7 +128,7 @@ function JamBoard({
           className="fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-white/95 shadow-sm backdrop-blur"
         >
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <p className="hidden font-medium lg:block">{INTRO}</p>
+            <p className="hidden font-medium lg:block">{t('board.intro')}</p>
             <div className="flex flex-wrap items-center gap-3">
               {!ended && createButton}
               {picker}
@@ -143,9 +141,9 @@ function JamBoard({
         <p className="py-12 text-center text-ink/60">
           {teams.length === 0
             ? ended
-              ? 'Nenhum time participou desta jam.'
-              : 'Ainda não há times nesta jam. Crie o primeiro!'
-            : 'Nenhum time procura essas habilidades agora.'}
+              ? t('board.noTeamsEnded')
+              : t('board.noTeams')
+            : t('board.noMatches')}
         </p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

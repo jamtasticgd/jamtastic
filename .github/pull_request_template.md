@@ -11,7 +11,7 @@
 ## Checklist
 
 - [ ] Matches the API contract in `docs/api.md` of jamtasticgd/jamtastic-api, and the MSW mocks follow it
-- [ ] UI text is in Portuguese (pt-BR)
+- [ ] UI text is in `src/shared/i18n/locales/`, in Portuguese, English and Spanish
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass
 - [ ] Checked in a browser against a running API
 

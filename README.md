@@ -9,6 +9,7 @@ Frontend do Jamtastic, a plataforma para formar times de game jam. Consome a API
 - TanStack Router (rotas baseadas em arquivos) e TanStack Query
 - Tailwind CSS v4, componentes próprios com Radix UI, lucide-react e sonner
 - react-hook-form + zod
+- i18next e react-i18next
 - Cliente de API baseado em `fetch` (`src/shared/api/client.ts`) com refresh automático de token
 - Vitest, Testing Library e MSW
 - ESLint (flat config, typescript-eslint, react-hooks) e Prettier
@@ -56,7 +57,7 @@ src/
   widgets/    blocos que juntam features e aparecem em duas ou mais páginas (ainda vazio)
   features/   uma ação do usuário cada: auth, profile, team-editor, team-membership, jam-editor
   entities/   os substantivos do domínio e seus dados: account, skill, jam, team, itch-io
-  shared/     sem regra de negócio: ui/ (botões, inputs...), api/ (cliente, tokens, sessão), lib/
+  shared/     sem regra de negócio: ui/ (botões, inputs...), api/ (cliente, tokens, sessão), lib/, i18n/ (textos)
   test/       setup do Vitest, servidor MSW e helper de render
 ```
 
@@ -87,6 +88,22 @@ app → pages → widgets → features → entities → shared
 O ESLint (`no-restricted-imports` em `eslint.config.js`) aplica essas regras aos `import`
 estáticos de `src/`: `npm run lint` falha em qualquer um fora delas. `import()` dinâmico,
 `vi.mock` e os helpers de `src/test/` ficam de fora.
+
+## Idiomas
+
+O site existe em português (`pt-BR`, o padrão), inglês e espanhol, com `i18next`.
+
+- Os textos da interface ficam em `src/shared/i18n/locales/`, um arquivo por idioma. `pt-BR.ts`
+  define o formato: o typecheck falha se faltar uma chave nos outros, e o ESLint se um texto for
+  escrito direto no JSX, em atributos como `label` ou em um `toast`. Outros casos (um ternário, uma
+  mensagem do zod) dependem da revisão.
+- Em componentes use `useTranslation()`; fora deles (schemas do zod, cliente HTTP), `i18n.t()` na
+  hora de mostrar a mensagem, nunca ao carregar o módulo.
+- O site começa em português. A escolha no rodapé fica no navegador e, para quem está logado, também
+  na conta (`account.language`), que vale em qualquer aparelho e define o idioma dos e-mails.
+- Mensagens de erro da API e nomes das habilidades vêm traduzidos dela: o cliente envia o idioma no
+  cabeçalho `X-Locale`.
+- O que as pessoas escrevem (nomes, descrições, temas) não é traduzido.
 
 ## Autenticação
 

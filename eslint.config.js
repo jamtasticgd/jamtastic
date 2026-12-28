@@ -104,6 +104,31 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/[A-Za-zÀ-ÿ]/]',
+          message:
+            'Put this text in src/shared/i18n/locales/ (every language) and show it with t().',
+        },
+        {
+          selector:
+            'JSXAttribute[name.name=/^(label|title|description|hint|placeholder|alt|empty|message|confirmLabel|successMessage|aria-label)$/] > Literal[value=/^(?!Jamtastic$|https:).*[A-Za-zÀ-ÿ]/]',
+          message:
+            'Put this text in src/shared/i18n/locales/ (every language) and show it with t().',
+        },
+        {
+          selector: "CallExpression[callee.object.name='toast'] > Literal[value=/[A-Za-zÀ-ÿ]/]",
+          message:
+            'Put this text in src/shared/i18n/locales/ (every language) and show it with t().',
+        },
+      ],
+    },
+  },
   ...LAYERS.flatMap(layerConfigs),
   prettier,
 )

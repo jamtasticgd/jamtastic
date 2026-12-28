@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Jamtastic frontend: Vite + React 19 + TanStack Router/Query, talking to the Rails API in `jamtasticgd/jamtastic-api` (contract in its `docs/api.md`). UI text is in Portuguese (pt-BR).
+Jamtastic frontend: Vite + React 19 + TanStack Router/Query, talking to the Rails API in `jamtasticgd/jamtastic-api` (contract in its `docs/api.md`). The site is in Portuguese (pt-BR, the default), English and Spanish: UI text lives in `src/shared/i18n/locales/`, in every language, and components show it with `t()`. See README.md, "Idiomas".
 
 ## Architecture
 

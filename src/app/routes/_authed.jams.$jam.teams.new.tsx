@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authed/jams/$jam/teams/new')({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
       queryClient.ensureQueryData({ ...eventsQuery, revalidateIfStale: true }),
-      queryClient.ensureQueryData(skillsQuery),
+      queryClient.ensureQueryData(skillsQuery()),
     ]),
   pendingComponent: PageSpinner,
   component: function NewTeamRoute() {

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { i18n } from '@/shared/i18n'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -7,9 +9,9 @@ import { AuthCard } from './auth-card'
 
 export function VerifyAccount({ verificationKey }: { verificationKey?: string }) {
   const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(
-    verificationKey ? null : 'O link de verificação está incompleto.',
-  )
+  const { t } = useTranslation()
+  const [failure, setFailure] = useState<string | null>(null)
+  const error = verificationKey ? failure : t('auth.verify.incomplete')
   const started = useRef(false)
 
   useEffect(() => {
@@ -18,19 +20,19 @@ export function VerifyAccount({ verificationKey }: { verificationKey?: string })
     started.current = true
     verifyAccount(verificationKey)
       .then(() => {
-        toast.success('Conta verificada!')
+        toast.success(i18n.t('auth.verify.success'))
         return navigate({ to: '/', replace: true })
       })
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => setFailure(e.message))
   }, [verificationKey, navigate])
 
   if (!error) return <PageSpinner />
   return (
     <AuthCard
-      title="Não foi possível verificar"
+      title={t('auth.verify.failed')}
       footer={
         <Link to="/resend-verification" className="font-medium text-secondary hover:underline">
-          Reenviar e-mail de verificação
+          {t('auth.verify.resend')}
         </Link>
       }
     >

@@ -9,6 +9,7 @@ const me: Account = {
   name: 'Ana',
   email: 'ana@example.com',
   telegram: null,
+  language: 'pt-BR',
   skills: [],
   admin: false,
 }
