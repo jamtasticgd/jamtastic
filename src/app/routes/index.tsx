@@ -24,7 +24,7 @@ export const Route = createFileRoute('/')({
   loader: async ({ context: { queryClient }, deps }) => {
     const [jams] = await Promise.all([
       queryClient.ensureQueryData({ ...eventsQuery, revalidateIfStale: true }),
-      queryClient.ensureQueryData(skillsQuery),
+      queryClient.ensureQueryData(skillsQuery()),
       getTokens() ? queryClient.ensureQueryData(meQuery).catch(() => undefined) : undefined,
     ])
     const jam = pickJam(jams, deps.jam)

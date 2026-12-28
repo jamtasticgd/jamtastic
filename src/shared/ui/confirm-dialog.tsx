@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import type { ReactNode } from 'react'
 import { Button } from './button'
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm }: Props) {
+  const { t } = useTranslation()
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
@@ -23,7 +25,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, onCon
           </AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-2">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">Cancelar</Button>
+              <Button variant="outline">{t('common.cancel')}</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button variant="danger" onClick={onConfirm}>

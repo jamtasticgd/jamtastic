@@ -1,3 +1,5 @@
+import { i18n } from '@/shared/i18n'
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -14,8 +16,14 @@ import { teamRef, type TeamDetail } from '@/entities/team'
 import { useSaveTeam } from '../api/team-mutations'
 
 const schema = z.object({
-  name: z.string().trim().min(1, 'Informe o nome do time'),
-  description: z.string().trim().min(1, 'Descreva o time'),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('team.form.nameMissing') }),
+  description: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('team.form.descriptionMissing') }),
   approve_new_members: z.boolean(),
   closed: z.boolean(),
   skills: z.array(z.string()),
@@ -45,6 +53,7 @@ function Switch({ label, ...props }: { label: string } & React.ComponentProps<'i
 }
 
 export function TeamForm({ team, jamSlug, onSaved, children, extraActions }: Props) {
+  const { t } = useTranslation()
   const save = useSaveTeam(team && teamRef(team))
   const {
     register,
@@ -66,7 +75,7 @@ export function TeamForm({ team, jamSlug, onSaved, children, extraActions }: Pro
   const onSubmit = handleSubmit(async (values) => {
     try {
       const saved = await save.mutateAsync({ team: values, eventSlug: jamSlug })
-      toast.success(team ? 'Time atualizado.' : 'Time criado.')
+      toast.success(team ? t('team.form.updated') : t('team.form.created'))
       onSaved(saved)
     } catch (error) {
       const message = applyApiError(error, setError, [
@@ -82,24 +91,24 @@ export function TeamForm({ team, jamSlug, onSaved, children, extraActions }: Pro
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <FormField label="Meu time se chama" error={errors.name}>
-        <Input placeholder="Dê um nome que seja a cara de vocês!" {...register('name')} />
+      <FormField label={t('team.form.name')} error={errors.name}>
+        <Input placeholder={t('team.form.namePlaceholder')} {...register('name')} />
       </FormField>
-      <FormField label="Pretendemos fazer" error={errors.description}>
+      <FormField label={t('team.form.description')} error={errors.description}>
         <Textarea
           rows={7}
-          placeholder="Descreva a ideia do jogo (se possuir), quais ferramentas vão utilizar, a experiência do time, etc..."
+          placeholder={t('team.form.descriptionPlaceholder')}
           {...register('description')}
         />
       </FormField>
       <div className="space-y-2">
-        <p className="text-sm font-medium">E por isso procuramos pessoas com habilidades em</p>
+        <p className="text-sm font-medium">{t('team.form.skills')}</p>
         <Controller
           control={control}
           name="skills"
           render={({ field }) => (
             <SkillPicker
-              label="Habilidades procuradas"
+              label={t('team.form.skillsWanted')}
               value={field.value}
               onChange={field.onChange}
             />
@@ -107,17 +116,11 @@ export function TeamForm({ team, jamSlug, onSaved, children, extraActions }: Pro
         />
       </div>
       <div className="space-y-3">
-        <Switch
-          label="Eu gostaria de aprovar as pessoas que entram no meu time"
-          {...register('approve_new_members')}
-        />
+        <Switch label={t('team.form.approveMembers')} {...register('approve_new_members')} />
         {team && (
           <div>
-            <Switch label="Time fechado" {...register('closed')} />
-            <p className="mt-1 ml-15 text-xs text-ink/60">
-              Ninguém novo pode pedir para entrar, e o time aparece no fim da lista. Pedidos já
-              feitos continuam esperando sua resposta.
-            </p>
+            <Switch label={t('team.form.closed')} {...register('closed')} />
+            <p className="mt-1 ml-15 text-xs text-ink/60">{t('team.form.closedHint')}</p>
           </div>
         )}
       </div>
@@ -130,7 +133,7 @@ export function TeamForm({ team, jamSlug, onSaved, children, extraActions }: Pro
           ) : (
             <Check className="size-4" aria-hidden />
           )}
-          {team ? 'Atualizar' : 'Criar meu time!'}
+          {team ? t('common.update') : t('team.form.create')}
         </Button>
       </div>
     </form>

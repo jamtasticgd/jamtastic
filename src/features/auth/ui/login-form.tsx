@@ -1,3 +1,5 @@
+import { i18n } from '@/shared/i18n'
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -15,10 +17,14 @@ import { login } from '../api/auth'
 import { AuthCard } from './auth-card'
 import { emailSchema } from '../model/schemas'
 
-const schema = z.object({ email: emailSchema, password: z.string().min(1, 'Informe a senha') })
+const schema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, { error: () => i18n.t('auth.validation.password') }),
+})
 type Values = z.infer<typeof schema>
 
 export function LoginForm({ redirect }: { redirect?: string }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [unverified, setUnverified] = useState<{ email: string; message: string } | null>(null)
   const {
@@ -32,7 +38,7 @@ export function LoginForm({ redirect }: { redirect?: string }) {
     setUnverified(null)
     try {
       await login(email, password)
-      toast.success('Bem-vindo de volta!')
+      toast.success(t('auth.login.welcomeBack'))
       await navigate({ to: safeRedirect(redirect), replace: true })
     } catch (error) {
       if (error instanceof ApiError && error.status === 403) {
@@ -46,27 +52,27 @@ export function LoginForm({ redirect }: { redirect?: string }) {
 
   return (
     <AuthCard
-      title="Entrar"
+      title={t('auth.login.title')}
       footer={
         <>
           <p>
             <Link to="/forgot-password" className="font-medium text-secondary hover:underline">
-              Esqueceu sua senha?
+              {t('auth.login.forgotPassword')}
             </Link>
           </p>
           <p>
             <Link to="/resend-verification" className="font-medium text-secondary hover:underline">
-              Não recebeu instruções de confirmação?
+              {t('auth.login.noConfirmation')}
             </Link>
           </p>
         </>
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <FormField label="E-mail" error={errors.email}>
+        <FormField label={t('auth.email')} error={errors.email}>
           <Input type="email" autoComplete="email" {...register('email')} />
         </FormField>
-        <FormField label="Senha" error={errors.password}>
+        <FormField label={t('auth.password')} error={errors.password}>
           <Input type="password" autoComplete="current-password" {...register('password')} />
         </FormField>
         {unverified && (
@@ -77,17 +83,17 @@ export function LoginForm({ redirect }: { redirect?: string }) {
               search={{ email: unverified.email }}
               className="font-medium underline"
             >
-              Reenviar instruções de confirmação
+              {t('auth.login.resendConfirmation')}
             </Link>
           </p>
         )}
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
-            <Link to="/signup">Não tenho uma conta</Link>
+            <Link to="/signup">{t('auth.login.noAccount')}</Link>
           </Button>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting && <Spinner className="size-4" />}
-            Entrar
+            {t('auth.login.title')}
           </Button>
         </div>
       </form>

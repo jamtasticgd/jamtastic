@@ -1,3 +1,4 @@
+import type { Language } from '@/shared/i18n'
 import type { JamEvent } from './types'
 
 export type JamStatus = 'running' | 'upcoming' | 'ended'
@@ -11,26 +12,16 @@ export function jamStatus(
   return 'running'
 }
 
-export const JAM_ENDED_MEMBERS_MESSAGE = 'Esta jam já terminou e não aceita novos membros.'
-
-export const JAM_STATUS_LABEL: Record<JamStatus, string> = {
-  running: 'Acontecendo agora',
-  upcoming: 'Em breve',
-  ended: 'Encerrada',
-}
-
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
-const yearFormat = new Intl.DateTimeFormat('pt-BR', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-
-/** "20 de dez. – 23 de dez. de 2026" */
-export function formatJamDates(jam: Pick<JamEvent, 'starts_at' | 'ends_at'>) {
+/** "20 de dez. – 23 de dez. de 2026" in Portuguese; other languages use their own format. */
+export function formatJamDates(jam: Pick<JamEvent, 'starts_at' | 'ends_at'>, language: Language) {
   const start = new Date(jam.starts_at)
   const end = new Date(jam.ends_at)
-  const startText =
-    start.getFullYear() === end.getFullYear() ? dateFormat.format(start) : yearFormat.format(start)
-  return `${startText} – ${yearFormat.format(end)}`
+  const format = (date: Date, withYear: boolean) =>
+    new Intl.DateTimeFormat(language, {
+      day: 'numeric',
+      month: 'short',
+      year: withYear ? 'numeric' : undefined,
+    }).format(date)
+  const sameYear = start.getFullYear() === end.getFullYear()
+  return `${format(start, !sameYear)} – ${format(end, true)}`
 }

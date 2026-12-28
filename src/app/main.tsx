@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
@@ -12,7 +13,7 @@ const queryClient = createQueryClient()
 const router = makeRouter(queryClient)
 
 setSessionLostHandler(() => {
-  toast.error('Sua sessão expirou. Entre novamente.')
+  toast.error(i18n.t('errors.sessionExpired'))
   void router.navigate({
     to: '/login',
     search: { redirect: router.state.location.href },

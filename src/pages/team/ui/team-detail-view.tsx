@@ -1,8 +1,10 @@
+import { i18n } from '@/shared/i18n'
+import { Trans, useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Clock, Crown, LogOut, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { JAM_ENDED_MEMBERS_MESSAGE, JamLink, jamStatus } from '@/entities/jam'
+import { JamLink, jamStatus } from '@/entities/jam'
 import { SkillPicker } from '@/entities/skill'
 import {
   ClosedBadge,
@@ -22,10 +24,11 @@ import { FormField } from '@/shared/ui/form-field'
 import { Input, Textarea } from '@/shared/ui/input'
 
 function errorMessage(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.'
+  return error instanceof ApiError ? error.message : i18n.t('errors.generic')
 }
 
 export function TeamDetailView({ team }: { team: TeamDetail }) {
+  const { t } = useTranslation()
   const authenticated = useIsAuthenticated()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -68,24 +71,24 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
             <ConfirmDialog
               trigger={
                 <Button type="button" variant="danger">
-                  <Trash2 className="size-4" aria-hidden /> Excluir
+                  <Trash2 className="size-4" aria-hidden /> {t('team.delete')}
                 </Button>
               }
-              title="Excluir time?"
-              description="Essa ação não pode ser desfeita. Todos os membros serão removidos."
-              confirmLabel="Excluir time"
+              title={t('team.deleteTitle')}
+              description={t('team.deleteDescription')}
+              confirmLabel={t('team.deleteConfirm')}
               onConfirm={() =>
                 run(async () => {
                   await deleteTeam.mutateAsync()
                   await navigate({ to: '/', search: { jam: team.event.slug } })
                   queryClient.removeQueries({ queryKey: teamKeys.detail(ref) })
-                }, 'Time excluído.')
+                }, t('team.deleted'))
               }
             />
           }
         >
           <section className="space-y-2">
-            <h3 className="text-sm font-bold">Membros</h3>
+            <h3 className="text-sm font-bold">{t('team.members')}</h3>
             <ul>
               {team.members.map((m) => (
                 <MemberRow
@@ -99,15 +102,15 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
                             type="button"
                             variant="danger"
                             size="sm"
-                            aria-label={`Remover ${m.account.name}`}
+                            aria-label={t('team.removeNamed', { name: m.account.name })}
                           >
-                            <UserMinus className="size-4" aria-hidden /> Remover
+                            <UserMinus className="size-4" aria-hidden /> {t('team.remove')}
                           </Button>
                         }
-                        title={`Remover ${m.account.name}?`}
-                        description="A pessoa será removida do time."
-                        confirmLabel="Remover"
-                        onConfirm={() => run(() => remove.mutateAsync(m.id), 'Membro removido.')}
+                        title={t('team.removeTitle', { name: m.account.name })}
+                        description={t('team.removeDescription')}
+                        confirmLabel={t('team.remove')}
+                        onConfirm={() => run(() => remove.mutateAsync(m.id), t('team.removed'))}
                       />
                     ) : null
                   }
@@ -117,12 +120,8 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
           </section>
           {pendingMembers.length > 0 && (
             <section className="space-y-2">
-              <h3 className="text-sm font-bold">Solicitações</h3>
-              {jamEnded && (
-                <p className="text-sm text-ink/70">
-                  Esta jam já terminou: os pedidos não podem mais ser aprovados.
-                </p>
-              )}
+              <h3 className="text-sm font-bold">{t('team.requests')}</h3>
+              {jamEnded && <p className="text-sm text-ink/70">{t('team.requestsJamEnded')}</p>}
               <ul>
                 {pendingMembers.map((m) => (
                   <MemberRow
@@ -134,8 +133,8 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
                           <Button
                             type="button"
                             size="sm"
-                            aria-label={`Aprovar ${m.account.name}`}
-                            onClick={() => run(() => approve.mutateAsync(m.id), 'Membro aprovado.')}
+                            aria-label={t('team.approveNamed', { name: m.account.name })}
+                            onClick={() => run(() => approve.mutateAsync(m.id), t('team.approved'))}
                           >
                             <Check className="size-4" aria-hidden />
                           </Button>
@@ -144,8 +143,8 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
                           type="button"
                           variant="danger"
                           size="sm"
-                          aria-label={`Rejeitar ${m.account.name}`}
-                          onClick={() => run(() => remove.mutateAsync(m.id), 'Pedido rejeitado.')}
+                          aria-label={t('team.rejectNamed', { name: m.account.name })}
+                          onClick={() => run(() => remove.mutateAsync(m.id), t('team.rejected'))}
                         >
                           <X className="size-4" aria-hidden />
                         </Button>
@@ -171,28 +170,24 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
         </p>
       </div>
 
-      <FormField label="Meu time se chama">
+      <FormField label={t('team.form.name')}>
         <Input readOnly value={team.name} className="bg-ink/5" />
       </FormField>
-      <FormField label="Pretendemos fazer">
+      <FormField label={t('team.form.description')}>
         <Textarea readOnly rows={7} value={team.description} className="resize-none bg-ink/5" />
       </FormField>
 
       <div className="space-y-2">
-        <p className="text-sm font-medium">E por isso procuramos pessoas com habilidades em</p>
+        <p className="text-sm font-medium">{t('team.form.skills')}</p>
         {team.skills.length > 0 ? (
-          <SkillPicker
-            readOnly
-            value={team.skills}
-            label="E por isso procuramos pessoas com habilidades em"
-          />
+          <SkillPicker readOnly value={team.skills} label={t('team.form.skills')} />
         ) : (
-          <p className="text-sm text-ink/60">Qualquer habilidade</p>
+          <p className="text-sm text-ink/60">{t('team.anySkill')}</p>
         )}
       </div>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-bold">Membros</h3>
+        <h3 className="text-sm font-bold">{t('team.members')}</h3>
         <ul>
           {team.members.map((m) => (
             <MemberRow key={m.id} member={m} />
@@ -203,21 +198,23 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
       <div data-testid="team-actions" className="flex justify-end border-t border-ink/10 pt-4">
         {!takesMembers && !membership && (
           <p className="text-sm text-ink/70">
-            {jamEnded
-              ? JAM_ENDED_MEMBERS_MESSAGE
-              : 'Este time está fechado e não aceita novos membros.'}
+            {jamEnded ? t('jam.endedNoMembers') : t('team.closedNoMembers')}
           </p>
         )}
         {!authenticated && takesMembers && (
           <p className="text-sm">
-            <Link
-              to="/login"
-              search={{ redirect: teamPagePath(ref) }}
-              className="font-medium text-secondary hover:underline"
-            >
-              Entre
-            </Link>{' '}
-            para participar deste time.
+            <Trans
+              i18nKey="team.loginToJoin"
+              components={{
+                login: (
+                  <Link
+                    to="/login"
+                    search={{ redirect: teamPagePath(ref) }}
+                    className="font-medium text-secondary hover:underline"
+                  />
+                ),
+              }}
+            />
           </p>
         )}
         {authenticated && !membership && takesMembers && (
@@ -227,26 +224,28 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
               run(
                 async () => {
                   const m = await join.mutateAsync()
-                  if (!m.approved) toast.info('Pedido enviado. Aguarde a aprovação do dono.')
+                  if (!m.approved) toast.info(t('team.requestSentWait'))
                 },
-                team.approve_new_members ? 'Pedido enviado.' : 'Você entrou no time!',
+                team.approve_new_members ? t('team.requestSent') : t('team.joined'),
               )
             }
           >
-            <UserPlus className="size-4" aria-hidden /> Participar do time
+            <UserPlus className="size-4" aria-hidden /> {t('team.join')}
           </Button>
         )}
         {isPending && membership && (
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/30 px-3 py-1 text-sm font-medium">
-              <Clock className="size-4" aria-hidden /> Aguardando aprovação
+              <Clock className="size-4" aria-hidden /> {t('team.awaitingApproval')}
             </span>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => run(() => remove.mutateAsync(membership.id), 'Pedido cancelado.')}
+              onClick={() =>
+                run(() => remove.mutateAsync(membership.id), t('team.requestCancelled'))
+              }
             >
-              Cancelar pedido
+              {t('team.cancelRequest')}
             </Button>
           </div>
         )}
@@ -254,13 +253,13 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
           <ConfirmDialog
             trigger={
               <Button variant="danger">
-                <LogOut className="size-4" aria-hidden /> Sair do time
+                <LogOut className="size-4" aria-hidden /> {t('team.leave')}
               </Button>
             }
-            title="Sair do time?"
-            description="Você deixará de fazer parte deste time."
-            confirmLabel="Sair do time"
-            onConfirm={() => run(() => remove.mutateAsync(membership.id), 'Você saiu do time.')}
+            title={t('team.leaveTitle')}
+            description={t('team.leaveDescription')}
+            confirmLabel={t('team.leave')}
+            onConfirm={() => run(() => remove.mutateAsync(membership.id), t('team.left'))}
           />
         )}
       </div>
@@ -269,6 +268,7 @@ export function TeamDetailView({ team }: { team: TeamDetail }) {
 }
 
 function MemberRow({ member, action }: { member: TeamMember; action?: React.ReactNode }) {
+  const { t } = useTranslation()
   return (
     <li className="flex items-center justify-between gap-3 py-1.5">
       <span className="flex items-center gap-3">
@@ -281,7 +281,7 @@ function MemberRow({ member, action }: { member: TeamMember; action?: React.Reac
         <span className="font-bold">{member.account.name}</span>
         {member.kind === 'admin' && (
           <span className="inline-flex items-center gap-1 text-xs text-ink/60">
-            <Crown className="size-3.5 text-primary-dark" aria-hidden /> dono
+            <Crown className="size-3.5 text-primary-dark" aria-hidden /> {t('team.owner')}
           </span>
         )}
       </span>

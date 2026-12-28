@@ -2,17 +2,17 @@ import { Brush, Code, HelpCircle, Music, PenLine, Puzzle, type LucideIcon } from
 import { useSkills } from '../api/skills'
 import { cn } from '@/shared/lib/utils'
 
-const SKILLS: Record<string, { icon: LucideIcon; bg: string; label: string }> = {
-  art: { icon: Brush, bg: 'bg-skill-art', label: 'Arte' },
-  audio: { icon: Music, bg: 'bg-skill-audio', label: 'Áudio' },
-  code: { icon: Code, bg: 'bg-skill-code', label: 'Programação' },
-  game_design: { icon: Puzzle, bg: 'bg-skill-game_design', label: 'Game design' },
-  writing: { icon: PenLine, bg: 'bg-skill-writing', label: 'Escrita' },
+const SKILLS: Record<string, { icon: LucideIcon; bg: string }> = {
+  art: { icon: Brush, bg: 'bg-skill-art' },
+  audio: { icon: Music, bg: 'bg-skill-audio' },
+  code: { icon: Code, bg: 'bg-skill-code' },
+  game_design: { icon: Puzzle, bg: 'bg-skill-game_design' },
+  writing: { icon: PenLine, bg: 'bg-skill-writing' },
 }
 
 export function useSkillName() {
   const { data } = useSkills()
-  return (code: string) => data?.find((s) => s.code === code)?.name ?? SKILLS[code]?.label ?? code
+  return (code: string) => data?.find((s) => s.code === code)?.name ?? code
 }
 
 export function SkillIcon({ code, active = true }: { code: string; active?: boolean }) {

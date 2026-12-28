@@ -1,8 +1,16 @@
+import { useTranslation } from 'react-i18next'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 role="status" aria-label="Carregando" className={cn('animate-spin', className)} />
+  const { t } = useTranslation()
+  return (
+    <Loader2
+      role="status"
+      aria-label={t('common.loading')}
+      className={cn('animate-spin', className)}
+    />
+  )
 }
 
 export function PageSpinner() {

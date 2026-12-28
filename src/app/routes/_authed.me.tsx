@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authed/me')({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
       queryClient.ensureQueryData({ ...meQuery, revalidateIfStale: true }),
-      queryClient.ensureQueryData(skillsQuery),
+      queryClient.ensureQueryData(skillsQuery()),
     ]),
   pendingComponent: PageSpinner,
   component: function Me() {

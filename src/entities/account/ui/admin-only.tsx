@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { Account } from '../model/types'
@@ -12,12 +13,13 @@ export function AdminOnly({
   message: string
   children: ReactNode
 }) {
+  const { t } = useTranslation()
   if (me.admin) return children
   return (
     <div className="py-20 text-center">
       <h1 className="text-2xl font-extrabold">{message}</h1>
       <Link to="/" className="mt-4 inline-block font-medium text-secondary hover:underline">
-        Ver as jams na página inicial
+        {t('common.seeJamsAtHome')}
       </Link>
     </div>
   )

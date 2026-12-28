@@ -151,6 +151,7 @@ describe('SignupForm', () => {
       email: 'ana@example.com',
       password: 'secret123',
       skills: ['code'],
+      language: 'pt-BR',
     })
   })
 

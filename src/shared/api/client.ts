@@ -1,3 +1,4 @@
+import { currentLanguage, i18n, type Language } from '@/shared/i18n'
 import { getTokens, reloadTokens, setTokens, type Tokens } from './tokens'
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')
@@ -22,6 +23,8 @@ interface RequestOptions {
   anonymous?: boolean
   /** Never refresh and retry on 401 (used by logout). */
   noRefresh?: boolean
+  /** The language of the answer (default: the site's when the request is sent). */
+  language?: Language
 }
 
 let onSessionLost: (() => void) | null = null
@@ -54,13 +57,18 @@ function parseError(status: number, data: unknown): ApiError {
     fieldErrors[fe[0]] = String(fe[1] ?? message)
   }
 
-  return new ApiError(status, message || 'Algo deu errado. Tente novamente.', fieldErrors)
+  return new ApiError(status, message || i18n.t('errors.generic'), fieldErrors)
 }
 
-async function send(path: string, { method = 'GET', body, anonymous }: RequestOptions) {
+async function send(
+  path: string,
+  { method = 'GET', body, anonymous, language = currentLanguage() }: RequestOptions,
+) {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'Content-Type': 'application/json',
+    // The API answers (errors, skill names) in this language.
+    'X-Locale': language,
   }
   const access = anonymous ? undefined : getTokens()?.access_token
   if (access) headers.Authorization = `Bearer ${access}`
@@ -73,7 +81,7 @@ async function send(path: string, { method = 'GET', body, anonymous }: RequestOp
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, 'Não foi possível conectar ao servidor.')
+    throw new ApiError(0, i18n.t('errors.connection'))
   }
 
   const text = response.status === 204 ? '' : await response.text()

@@ -1,8 +1,9 @@
+import { Trans, useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Clock, Crown, ExternalLink, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
-import { JAM_ENDED_MEMBERS_MESSAGE, JamLink, jamStatus } from '@/entities/jam'
+import { JamLink, jamStatus } from '@/entities/jam'
 import { SkillList } from '@/entities/skill'
 import {
   ClosedBadge,
@@ -28,8 +29,9 @@ interface Props {
 }
 
 export function TeamDetailsDialog({ openTeam, summary, onClose }: Props) {
+  const { t } = useTranslation()
   const { data: team, isError, error } = useQuery(teamQuery(openTeam))
-  const title = team?.name ?? summary?.name ?? 'Time'
+  const title = team?.name ?? summary?.name ?? t('team.team')
 
   return (
     <Dialog open onClose={onClose} title={title}>
@@ -38,8 +40,8 @@ export function TeamDetailsDialog({ openTeam, summary, onClose }: Props) {
       ) : isError ? (
         <p className="text-sm text-ink/70">
           {error instanceof ApiError && error.status === 404
-            ? 'Time não encontrado.'
-            : 'Não foi possível carregar o time.'}
+            ? t('team.notFound')
+            : t('team.loadFailed')}
         </p>
       ) : (
         <div className="flex justify-center py-10">
@@ -51,6 +53,7 @@ export function TeamDetailsDialog({ openTeam, summary, onClose }: Props) {
 }
 
 function TeamDetails({ team }: { team: TeamDetail }) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -59,7 +62,7 @@ function TeamDetails({ team }: { team: TeamDetail }) {
       </div>
       <p className="whitespace-pre-line text-ink/80">{team.description}</p>
       <section>
-        <h3 className="mb-2 font-bold">Membros</h3>
+        <h3 className="mb-2 font-bold">{t('team.members')}</h3>
         <ul className="space-y-2">
           {team.members.map((m) => (
             <li key={m.id} className="flex items-center gap-3">
@@ -72,7 +75,7 @@ function TeamDetails({ team }: { team: TeamDetail }) {
               <span className="font-medium">{m.account.name}</span>
               {m.kind === 'admin' && (
                 <span className="inline-flex items-center gap-1 text-xs text-ink/60">
-                  <Crown className="size-3.5 text-primary-dark" aria-hidden /> dono
+                  <Crown className="size-3.5 text-primary-dark" aria-hidden /> {t('team.owner')}
                 </span>
               )}
             </li>
@@ -81,8 +84,8 @@ function TeamDetails({ team }: { team: TeamDetail }) {
       </section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <section>
-          <h3 className="mb-2 font-bold">Procurando</h3>
-          <SkillList skills={team.skills} empty="Nenhuma habilidade específica." />
+          <h3 className="mb-2 font-bold">{t('team.lookingFor')}</h3>
+          <SkillList skills={team.skills} empty={t('team.noSpecificSkill')} />
         </section>
         <TeamAction team={team} />
       </div>
@@ -91,6 +94,7 @@ function TeamDetails({ team }: { team: TeamDetail }) {
 }
 
 function TeamAction({ team }: { team: TeamDetail }) {
+  const { t } = useTranslation()
   const authenticated = useIsAuthenticated()
   const ref = teamRef(team)
   const join = useJoinTeam(ref)
@@ -102,14 +106,14 @@ function TeamAction({ team }: { team: TeamDetail }) {
       await action()
       toast.success(success)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.')
+      toast.error(error instanceof ApiError ? error.message : t('errors.generic'))
     }
   }
 
   const pageLink = (
     <Button asChild variant="outline">
       <Link to="/jams/$jam/teams/$team" params={ref}>
-        <ExternalLink className="size-4" aria-hidden /> Ver página do time
+        <ExternalLink className="size-4" aria-hidden /> {t('team.seePage')}
       </Link>
     </Button>
   )
@@ -120,39 +124,43 @@ function TeamAction({ team }: { team: TeamDetail }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/30 px-3 py-1 text-sm font-medium">
-          <Clock className="size-4" aria-hidden /> Aguardando aprovação
+          <Clock className="size-4" aria-hidden /> {t('team.awaitingApproval')}
         </span>
         <Button
           variant="outline"
           size="sm"
           disabled={remove.isPending}
-          onClick={() => run(() => remove.mutateAsync(membership.id), 'Pedido cancelado.')}
+          onClick={() => run(() => remove.mutateAsync(membership.id), t('team.requestCancelled'))}
         >
-          Cancelar pedido
+          {t('team.cancelRequest')}
         </Button>
       </div>
     )
   }
 
   if (jamStatus(team.event) === 'ended') {
-    return <p className="text-sm text-ink/70">{JAM_ENDED_MEMBERS_MESSAGE}</p>
+    return <p className="text-sm text-ink/70">{t('jam.endedNoMembers')}</p>
   }
 
   if (team.closed) {
-    return <p className="text-sm text-ink/70">Este time está fechado e não aceita novos membros.</p>
+    return <p className="text-sm text-ink/70">{t('team.closedNoMembers')}</p>
   }
 
   if (!authenticated) {
     return (
       <p className="text-sm">
-        <Link
-          to="/login"
-          search={{ redirect: teamPagePath(ref) }}
-          className="font-medium text-secondary hover:underline"
-        >
-          Entre
-        </Link>{' '}
-        para participar deste time.
+        <Trans
+          i18nKey="team.loginToJoin"
+          components={{
+            login: (
+              <Link
+                to="/login"
+                search={{ redirect: teamPagePath(ref) }}
+                className="font-medium text-secondary hover:underline"
+              />
+            ),
+          }}
+        />
       </p>
     )
   }
@@ -164,13 +172,13 @@ function TeamAction({ team }: { team: TeamDetail }) {
         run(
           async () => {
             const m = await join.mutateAsync()
-            if (!m.approved) toast.info('Pedido enviado. Aguarde a aprovação do dono.')
+            if (!m.approved) toast.info(t('team.requestSentWait'))
           },
-          team.approve_new_members ? 'Pedido enviado.' : 'Você entrou no time!',
+          team.approve_new_members ? t('team.requestSent') : t('team.joined'),
         )
       }
     >
-      <UserPlus className="size-4" aria-hidden /> Participar do time
+      <UserPlus className="size-4" aria-hidden /> {t('team.join')}
     </Button>
   )
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -32,6 +33,7 @@ export function EmailRequestForm({
   successMessage,
   defaultEmail,
 }: Props) {
+  const { t } = useTranslation()
   const [done, setDone] = useState(false)
   const {
     register,
@@ -59,7 +61,7 @@ export function EmailRequestForm({
       description={done ? undefined : description}
       footer={
         <Link to="/login" className="font-medium text-secondary hover:underline">
-          Voltar para o login
+          {t('auth.emailRequest.backToLogin')}
         </Link>
       }
     >
@@ -69,12 +71,12 @@ export function EmailRequestForm({
         </p>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
-          <FormField label="E-mail" error={errors.email}>
+          <FormField label={t('auth.email')} error={errors.email}>
             <Input type="email" autoComplete="email" {...register('email')} />
           </FormField>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting && <Spinner className="size-4" />}
-            Reenviar instruções de uso
+            {t('auth.emailRequest.submit')}
           </Button>
         </form>
       )}

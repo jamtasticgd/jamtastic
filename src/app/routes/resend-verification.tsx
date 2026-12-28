@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { createFileRoute } from '@tanstack/react-router'
 import { EmailRequestForm } from '@/features/auth'
 
@@ -6,14 +7,15 @@ export const Route = createFileRoute('/resend-verification')({
     email: typeof s.email === 'string' ? s.email : undefined,
   }),
   component: function Resend() {
+    const { t } = useTranslation()
     const { email } = Route.useSearch()
     return (
       <EmailRequestForm
         defaultEmail={email}
-        title="Não recebeu instruções de confirmação?"
-        description="Informe o e-mail do cadastro e enviaremos um novo link."
+        title={t('auth.emailRequest.resendTitle')}
+        description={t('auth.emailRequest.resendDescription')}
         endpoint="/auth/verify-account-resend"
-        successMessage="Se o e-mail estiver cadastrado, você receberá um novo link de verificação."
+        successMessage={t('auth.emailRequest.resendSuccess')}
       />
     )
   },

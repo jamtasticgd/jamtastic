@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n'
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { ApiError } from '@/shared/api/client'
 
@@ -10,7 +11,7 @@ export function applyApiError<T extends FieldValues>(
   setError: UseFormSetError<T>,
   fields: readonly string[],
 ): string | null {
-  if (!(error instanceof ApiError)) return 'Algo deu errado. Tente novamente.'
+  if (!(error instanceof ApiError)) return i18n.t('errors.generic')
   let attached = false
   for (const [field, message] of Object.entries(error.fieldErrors)) {
     if (fields.includes(field)) {

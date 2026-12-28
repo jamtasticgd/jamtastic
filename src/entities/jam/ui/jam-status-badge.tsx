@@ -1,4 +1,5 @@
-import { JAM_STATUS_LABEL, type JamStatus } from '../model/status'
+import { useTranslation } from 'react-i18next'
+import type { JamStatus } from '../model/status'
 import { cn } from '@/shared/lib/utils'
 
 const STYLE: Record<JamStatus, string> = {
@@ -8,6 +9,7 @@ const STYLE: Record<JamStatus, string> = {
 }
 
 export function JamStatusBadge({ status }: { status: JamStatus }) {
+  const { t } = useTranslation()
   return (
     <span
       className={cn(
@@ -15,7 +17,7 @@ export function JamStatusBadge({ status }: { status: JamStatus }) {
         STYLE[status],
       )}
     >
-      {JAM_STATUS_LABEL[status]}
+      {t(`jam.status.${status}`)}
     </span>
   )
 }
