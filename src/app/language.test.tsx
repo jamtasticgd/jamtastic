@@ -25,6 +25,11 @@ function renderApp(path: string) {
   return { queryClient }
 }
 
+async function chooseInFooter(name: string) {
+  await userEvent.click(await screen.findByRole('button', { name: /^(Idioma|Language): / }))
+  await userEvent.click(await screen.findByRole('menuitemradio', { name }))
+}
+
 function loginAs(language: Language) {
   const account = {
     id: 'acc-1',
@@ -65,8 +70,7 @@ describe('Site language', () => {
     renderApp('/signup')
     expect(await screen.findByRole('button', { name: /Arte/ })).toBeInTheDocument()
 
-    const footer = screen.getAllByRole('combobox', { name: 'Idioma' }).at(-1)!
-    await userEvent.selectOptions(footer, 'English')
+    await chooseInFooter('English')
 
     expect(screen.getByRole('heading', { name: 'Sign up' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /Art$/ })).toBeInTheDocument()
@@ -86,8 +90,7 @@ describe('Site language', () => {
     )
     renderApp('/signup')
 
-    const footer = (await screen.findAllByRole('combobox', { name: 'Idioma' })).at(-1)!
-    await userEvent.selectOptions(footer, 'English')
+    await chooseInFooter('English')
     answerInPortuguese()
 
     expect(await screen.findByRole('button', { name: /Art$/ })).toBeInTheDocument()
@@ -106,11 +109,44 @@ describe('Site language', () => {
     renderApp('/')
     await screen.findByRole('button', { name: 'Menu do usuário, Ana' })
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'English')
+    await chooseInFooter('English')
 
     expect(await screen.findByRole('button', { name: 'User menu, Ana' })).toBeInTheDocument()
     await waitFor(() => expect(saved).toEqual([{ account: { language: 'en' } }]))
     expect(currentLanguage()).toBe('en')
+  })
+})
+
+describe('Language menu in the footer', () => {
+  beforeEach(() => {
+    server.use(http.get(`${API}/events`, () => HttpResponse.json({ events: [] })))
+  })
+
+  it('marks the current language and works with the keyboard', async () => {
+    setLanguage('es')
+    renderApp('/')
+    const button = await screen.findByRole('button', { name: 'Idioma: Español' })
+
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByRole('menuitemradio', { name: 'Español' })).toBeChecked()
+    expect(screen.getByRole('menuitemradio', { name: 'English' })).not.toBeChecked()
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+
+    const renamed = await screen.findByRole('button', { name: 'Language: English' })
+    await waitFor(() => expect(renamed).toHaveFocus())
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('saves nothing when the current language is chosen again', async () => {
+    const saved = loginAs('pt-BR')
+    renderApp('/')
+    await screen.findByRole('button', { name: 'Menu do usuário, Ana' })
+
+    await chooseInFooter('Português')
+    await chooseInFooter('English')
+
+    await waitFor(() => expect(saved).toEqual([{ account: { language: 'en' } }]))
   })
 })
 
@@ -124,7 +160,7 @@ describe('Choosing a language that cannot be saved', () => {
     renderApp('/')
     await screen.findByRole('button', { name: 'Menu do usuário, Ana' })
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'English')
+    await chooseInFooter('English')
 
     expect(await screen.findByText('Sem conexão')).toBeInTheDocument()
     expect(currentLanguage()).toBe('pt-BR')
@@ -151,7 +187,7 @@ describe('Choosing a language while the account refreshes', () => {
     )
     void queryClient.invalidateQueries({ queryKey: meQuery.queryKey })
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'English')
+    await chooseInFooter('English')
     await waitFor(() => expect(queryClient.getQueryData(meQuery.queryKey)?.language).toBe('en'))
     answer()
     await waitFor(() => expect(answered).toBe(true))
@@ -169,16 +205,16 @@ describe('Language of a new account', () => {
     setLanguage(language)
     renderApp('/signup')
 
-    const [field] = await screen.findAllByRole('combobox', { name: label })
+    const field = await screen.findByRole('combobox', { name: label })
     expect(field).toHaveDisplayValue(name)
   })
 
   it('keeps what was picked when the site changes language', async () => {
     renderApp('/signup')
-    const [field, footer] = await screen.findAllByRole('combobox', { name: 'Idioma' })
+    const field = await screen.findByRole('combobox', { name: 'Idioma' })
 
-    await userEvent.selectOptions(field!, 'Español')
-    await userEvent.selectOptions(footer!, 'English')
+    await userEvent.selectOptions(field, 'Español')
+    await chooseInFooter('English')
 
     expect(await screen.findByRole('heading', { name: 'Sign up' })).toBeInTheDocument()
     expect(field).toHaveDisplayValue('Español')
@@ -186,20 +222,20 @@ describe('Language of a new account', () => {
 
   it('keeps a pick that matches the language the form opened with', async () => {
     renderApp('/signup')
-    const [field, footer] = await screen.findAllByRole('combobox', { name: 'Idioma' })
+    const field = await screen.findByRole('combobox', { name: 'Idioma' })
 
-    await userEvent.selectOptions(field!, 'Español')
-    await userEvent.selectOptions(footer!, 'English')
-    await userEvent.selectOptions(field!, 'Português')
+    await userEvent.selectOptions(field, 'Español')
+    await chooseInFooter('English')
+    await userEvent.selectOptions(field, 'Português')
 
     expect(field).toHaveDisplayValue('Português')
   })
 
   it('follows the site language until one is picked', async () => {
     renderApp('/signup')
-    const [field, footer] = await screen.findAllByRole('combobox', { name: 'Idioma' })
+    const field = await screen.findByRole('combobox', { name: 'Idioma' })
 
-    await userEvent.selectOptions(footer!, 'English')
+    await chooseInFooter('English')
 
     await waitFor(() => expect(field).toHaveDisplayValue('English'))
   })

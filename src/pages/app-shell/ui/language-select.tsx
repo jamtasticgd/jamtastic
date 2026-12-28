@@ -1,3 +1,4 @@
+import { ChevronUp } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -6,7 +7,14 @@ import { useUpdateMe } from '@/features/profile'
 import { ApiError } from '@/shared/api/client'
 import { useIsAuthenticated } from '@/shared/api/session'
 import { isLanguage, LANGUAGE_CODES, LANGUAGES, setLanguage, useLanguage } from '@/shared/i18n'
-import { Select } from '@/shared/ui/input'
+import { Button } from '@/shared/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu'
 
 /** Shows the site in the account's language, once it's known and whenever it changes. */
 export function useAccountLanguage() {
@@ -27,7 +35,7 @@ export function LanguageSelect() {
   const update = useUpdateMe()
 
   const change = async (next: string) => {
-    if (!isLanguage(next)) return
+    if (!isLanguage(next) || next === language) return
     setLanguage(next)
     if (!authenticated) return
     try {
@@ -39,18 +47,32 @@ export function LanguageSelect() {
   }
 
   return (
-    <Select
-      aria-label={t('language.label')}
-      value={language}
-      disabled={isLoading || update.isPending}
-      onChange={(event) => void change(event.target.value)}
-      className="h-8 w-auto"
-    >
-      {LANGUAGE_CODES.map((code) => (
-        <option key={code} value={code} lang={code}>
-          {LANGUAGES[code]}
-        </option>
-      ))}
-    </Select>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="font-normal"
+          aria-label={`${t('language.label')}: ${LANGUAGES[language]}`}
+        >
+          {LANGUAGES[language]}
+          <ChevronUp className="size-4" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" className="min-w-40">
+        <DropdownMenuRadioGroup value={language} onValueChange={(next) => void change(next)}>
+          {LANGUAGE_CODES.map((code) => (
+            <DropdownMenuRadioItem
+              key={code}
+              value={code}
+              lang={code}
+              disabled={isLoading || update.isPending}
+            >
+              {LANGUAGES[code]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

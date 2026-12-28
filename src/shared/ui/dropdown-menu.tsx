@@ -1,9 +1,11 @@
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
+import { Check } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '@/shared/lib/utils'
 
 export const DropdownMenu = Dropdown.Root
 export const DropdownMenuTrigger = Dropdown.Trigger
+export const DropdownMenuRadioGroup = Dropdown.RadioGroup
 
 export function DropdownMenuContent({
   className,
@@ -33,6 +35,28 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
       )}
       {...props}
     />
+  )
+}
+
+/** One choice of a `DropdownMenuRadioGroup`, with a check on the current one. */
+export function DropdownMenuRadioItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof Dropdown.RadioItem>) {
+  return (
+    <Dropdown.RadioItem
+      className={cn(
+        'relative flex cursor-pointer items-center rounded-lg py-2 pr-3 pl-9 text-sm outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-sand/60',
+        className,
+      )}
+      {...props}
+    >
+      <Dropdown.ItemIndicator className="absolute left-3">
+        <Check className="size-4" aria-hidden />
+      </Dropdown.ItemIndicator>
+      {children}
+    </Dropdown.RadioItem>
   )
 }
 
