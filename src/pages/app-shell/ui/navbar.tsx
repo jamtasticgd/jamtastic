@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CalendarCog, CalendarPlus, LogOut, User, Users } from 'lucide-react'
+import { CalendarCog, CalendarPlus, LogOut, ShieldCheck, User, Users } from 'lucide-react'
 import { useMe } from '@/entities/account'
 import { logout, useIsAuthenticated } from '@/shared/api/session'
 import { Button } from '@/shared/ui/button'
@@ -52,6 +52,9 @@ export function Navbar() {
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => navigate({ to: '/jams/new' })}>
                         <CalendarPlus className="size-4" aria-hidden /> {t('nav.newJam')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => navigate({ to: '/admin' })}>
+                        <ShieldCheck className="size-4" aria-hidden /> {t('nav.admin')}
                       </DropdownMenuItem>
                     </>
                   )}

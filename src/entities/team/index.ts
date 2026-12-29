@@ -1,3 +1,4 @@
+export { adminTeamQuery, adminTeamsQuery } from './api/admin-teams'
 export {
   eventTeamsPath,
   eventTeamsQuery,
@@ -8,6 +9,7 @@ export {
   teamQuery,
 } from './api/teams'
 export { teamPagePath, teamRef, type TeamRef } from './model/team-ref'
+export type { AdminTeam, AdminTeamDetail } from './model/admin-types'
 export type {
   Membership,
   MyTeam,

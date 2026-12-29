@@ -9,12 +9,13 @@ export function AdminOnly({
   message,
   children,
 }: {
-  me: Account
+  /** Missing while logging out. */
+  me: Account | undefined
   message: string
   children: ReactNode
 }) {
   const { t } = useTranslation()
-  if (me.admin) return children
+  if (me?.admin) return children
   return (
     <div className="py-20 text-center">
       <h1 className="text-2xl font-extrabold">{message}</h1>

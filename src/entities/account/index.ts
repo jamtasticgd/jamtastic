@@ -1,3 +1,5 @@
+export { adminAccountQuery, adminAccountsQuery } from './api/admin-accounts'
 export { meQuery, useMe } from './api/me'
+export type { AdminAccount, AdminAccountDetail } from './model/admin-types'
 export type { Account } from './model/types'
 export { AdminOnly } from './ui/admin-only'

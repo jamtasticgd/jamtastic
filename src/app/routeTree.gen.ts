@@ -17,12 +17,20 @@ import { Route as ResendVerificationRouteImport } from './routes/resend-verifica
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as VerifyAccountRouteImport } from './routes/verify-account'
+import { Route as AuthedAdminRouteImport } from './routes/_authed.admin'
 import { Route as AuthedMeRouteImport } from './routes/_authed.me'
 import { Route as TeamsIdRouteImport } from './routes/teams.$id'
+import { Route as AuthedAdminIndexRouteImport } from './routes/_authed.admin.index'
+import { Route as AuthedAdminCompaniesRouteImport } from './routes/_authed.admin.companies'
+import { Route as AuthedAdminGroupsRouteImport } from './routes/_authed.admin.groups'
 import { Route as AuthedJamsIndexRouteImport } from './routes/_authed.jams.index'
 import { Route as AuthedJamsNewRouteImport } from './routes/_authed.jams.new'
 import { Route as AuthedMeTeamsRouteImport } from './routes/_authed.me_.teams'
 import { Route as JamsJamIndexRouteImport } from './routes/jams.$jam.index'
+import { Route as AuthedAdminAccountsIndexRouteImport } from './routes/_authed.admin.accounts.index'
+import { Route as AuthedAdminAccountsIdRouteImport } from './routes/_authed.admin.accounts.$id'
+import { Route as AuthedAdminTeamsIndexRouteImport } from './routes/_authed.admin.teams.index'
+import { Route as AuthedAdminTeamsIdRouteImport } from './routes/_authed.admin.teams.$id'
 import { Route as AuthedJamsJamEditRouteImport } from './routes/_authed.jams.$jam.edit'
 import { Route as AuthedTeamsIdEditRouteImport } from './routes/_authed.teams.$id.edit'
 import { Route as JamsJamTeamsTeamRouteImport } from './routes/jams.$jam.teams.$team'
@@ -68,6 +76,11 @@ const VerifyAccountRoute = VerifyAccountRouteImport.update({
   path: '/verify-account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedAdminRoute = AuthedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedMeRoute = AuthedMeRouteImport.update({
   id: '/me',
   path: '/me',
@@ -77,6 +90,21 @@ const TeamsIdRoute = TeamsIdRouteImport.update({
   id: '/teams/$id',
   path: '/teams/$id',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminCompaniesRoute = AuthedAdminCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminGroupsRoute = AuthedAdminGroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedJamsIndexRoute = AuthedJamsIndexRouteImport.update({
   id: '/jams/',
@@ -97,6 +125,27 @@ const JamsJamIndexRoute = JamsJamIndexRouteImport.update({
   id: '/jams/$jam/',
   path: '/jams/$jam/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedAdminAccountsIndexRoute =
+  AuthedAdminAccountsIndexRouteImport.update({
+    id: '/accounts/',
+    path: '/accounts/',
+    getParentRoute: () => AuthedAdminRoute,
+  } as any)
+const AuthedAdminAccountsIdRoute = AuthedAdminAccountsIdRouteImport.update({
+  id: '/accounts/$id',
+  path: '/accounts/$id',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminTeamsIndexRoute = AuthedAdminTeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminTeamsIdRoute = AuthedAdminTeamsIdRouteImport.update({
+  id: '/teams/$id',
+  path: '/teams/$id',
+  getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedJamsJamEditRoute = AuthedJamsJamEditRouteImport.update({
   id: '/jams/$jam/edit',
@@ -133,15 +182,23 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-account': typeof VerifyAccountRoute
+  '/admin': typeof AuthedAdminRouteWithChildren
   '/me': typeof AuthedMeRoute
   '/teams/$id': typeof TeamsIdRoute
+  '/admin/companies': typeof AuthedAdminCompaniesRoute
+  '/admin/groups': typeof AuthedAdminGroupsRoute
   '/jams/new': typeof AuthedJamsNewRoute
   '/me/teams': typeof AuthedMeTeamsRoute
+  '/admin/': typeof AuthedAdminIndexRoute
   '/jams/': typeof AuthedJamsIndexRoute
   '/jams/$jam/': typeof JamsJamIndexRoute
+  '/admin/accounts/$id': typeof AuthedAdminAccountsIdRoute
+  '/admin/teams/$id': typeof AuthedAdminTeamsIdRoute
   '/jams/$jam/edit': typeof AuthedJamsJamEditRoute
   '/teams/$id/edit': typeof AuthedTeamsIdEditRoute
   '/jams/$jam/teams/$team': typeof JamsJamTeamsTeamRoute
+  '/admin/accounts/': typeof AuthedAdminAccountsIndexRoute
+  '/admin/teams/': typeof AuthedAdminTeamsIndexRoute
   '/jams/$jam/teams/new': typeof AuthedJamsJamTeamsNewRoute
   '/jams/$jam/teams/$team/created': typeof AuthedJamsJamTeamsTeamCreatedRoute
 }
@@ -155,13 +212,20 @@ export interface FileRoutesByTo {
   '/verify-account': typeof VerifyAccountRoute
   '/me': typeof AuthedMeRoute
   '/teams/$id': typeof TeamsIdRoute
+  '/admin/companies': typeof AuthedAdminCompaniesRoute
+  '/admin/groups': typeof AuthedAdminGroupsRoute
   '/jams/new': typeof AuthedJamsNewRoute
   '/me/teams': typeof AuthedMeTeamsRoute
+  '/admin': typeof AuthedAdminIndexRoute
   '/jams': typeof AuthedJamsIndexRoute
   '/jams/$jam': typeof JamsJamIndexRoute
+  '/admin/accounts/$id': typeof AuthedAdminAccountsIdRoute
+  '/admin/teams/$id': typeof AuthedAdminTeamsIdRoute
   '/jams/$jam/edit': typeof AuthedJamsJamEditRoute
   '/teams/$id/edit': typeof AuthedTeamsIdEditRoute
   '/jams/$jam/teams/$team': typeof JamsJamTeamsTeamRoute
+  '/admin/accounts': typeof AuthedAdminAccountsIndexRoute
+  '/admin/teams': typeof AuthedAdminTeamsIndexRoute
   '/jams/$jam/teams/new': typeof AuthedJamsJamTeamsNewRoute
   '/jams/$jam/teams/$team/created': typeof AuthedJamsJamTeamsTeamCreatedRoute
 }
@@ -175,15 +239,23 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-account': typeof VerifyAccountRoute
+  '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/me': typeof AuthedMeRoute
   '/teams/$id': typeof TeamsIdRoute
+  '/_authed/admin/companies': typeof AuthedAdminCompaniesRoute
+  '/_authed/admin/groups': typeof AuthedAdminGroupsRoute
   '/_authed/jams/new': typeof AuthedJamsNewRoute
   '/_authed/me_/teams': typeof AuthedMeTeamsRoute
+  '/_authed/admin/': typeof AuthedAdminIndexRoute
   '/_authed/jams/': typeof AuthedJamsIndexRoute
   '/jams/$jam/': typeof JamsJamIndexRoute
+  '/_authed/admin/accounts/$id': typeof AuthedAdminAccountsIdRoute
+  '/_authed/admin/teams/$id': typeof AuthedAdminTeamsIdRoute
   '/_authed/jams/$jam/edit': typeof AuthedJamsJamEditRoute
   '/_authed/teams/$id/edit': typeof AuthedTeamsIdEditRoute
   '/jams/$jam/teams/$team': typeof JamsJamTeamsTeamRoute
+  '/_authed/admin/accounts/': typeof AuthedAdminAccountsIndexRoute
+  '/_authed/admin/teams/': typeof AuthedAdminTeamsIndexRoute
   '/_authed/jams/$jam/teams/new': typeof AuthedJamsJamTeamsNewRoute
   '/_authed/jams/$jam/teams/$team/created': typeof AuthedJamsJamTeamsTeamCreatedRoute
 }
@@ -197,15 +269,23 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-account'
+    | '/admin'
     | '/me'
     | '/teams/$id'
+    | '/admin/companies'
+    | '/admin/groups'
     | '/jams/new'
     | '/me/teams'
+    | '/admin/'
     | '/jams/'
     | '/jams/$jam/'
+    | '/admin/accounts/$id'
+    | '/admin/teams/$id'
     | '/jams/$jam/edit'
     | '/teams/$id/edit'
     | '/jams/$jam/teams/$team'
+    | '/admin/accounts/'
+    | '/admin/teams/'
     | '/jams/$jam/teams/new'
     | '/jams/$jam/teams/$team/created'
   fileRoutesByTo: FileRoutesByTo
@@ -219,13 +299,20 @@ export interface FileRouteTypes {
     | '/verify-account'
     | '/me'
     | '/teams/$id'
+    | '/admin/companies'
+    | '/admin/groups'
     | '/jams/new'
     | '/me/teams'
+    | '/admin'
     | '/jams'
     | '/jams/$jam'
+    | '/admin/accounts/$id'
+    | '/admin/teams/$id'
     | '/jams/$jam/edit'
     | '/teams/$id/edit'
     | '/jams/$jam/teams/$team'
+    | '/admin/accounts'
+    | '/admin/teams'
     | '/jams/$jam/teams/new'
     | '/jams/$jam/teams/$team/created'
   id:
@@ -238,15 +325,23 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-account'
+    | '/_authed/admin'
     | '/_authed/me'
     | '/teams/$id'
+    | '/_authed/admin/companies'
+    | '/_authed/admin/groups'
     | '/_authed/jams/new'
     | '/_authed/me_/teams'
+    | '/_authed/admin/'
     | '/_authed/jams/'
     | '/jams/$jam/'
+    | '/_authed/admin/accounts/$id'
+    | '/_authed/admin/teams/$id'
     | '/_authed/jams/$jam/edit'
     | '/_authed/teams/$id/edit'
     | '/jams/$jam/teams/$team'
+    | '/_authed/admin/accounts/'
+    | '/_authed/admin/teams/'
     | '/_authed/jams/$jam/teams/new'
     | '/_authed/jams/$jam/teams/$team/created'
   fileRoutesById: FileRoutesById
@@ -323,6 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/admin': {
+      id: '/_authed/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthedAdminRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/me': {
       id: '/_authed/me'
       path: '/me'
@@ -336,6 +438,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/teams/$id'
       preLoaderRoute: typeof TeamsIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authed/admin/': {
+      id: '/_authed/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthedAdminIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/companies': {
+      id: '/_authed/admin/companies'
+      path: '/companies'
+      fullPath: '/admin/companies'
+      preLoaderRoute: typeof AuthedAdminCompaniesRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/groups': {
+      id: '/_authed/admin/groups'
+      path: '/groups'
+      fullPath: '/admin/groups'
+      preLoaderRoute: typeof AuthedAdminGroupsRouteImport
+      parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/jams/': {
       id: '/_authed/jams/'
@@ -364,6 +487,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/jams/$jam/'
       preLoaderRoute: typeof JamsJamIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authed/admin/accounts/': {
+      id: '/_authed/admin/accounts/'
+      path: '/accounts'
+      fullPath: '/admin/accounts/'
+      preLoaderRoute: typeof AuthedAdminAccountsIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/accounts/$id': {
+      id: '/_authed/admin/accounts/$id'
+      path: '/accounts/$id'
+      fullPath: '/admin/accounts/$id'
+      preLoaderRoute: typeof AuthedAdminAccountsIdRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/teams/': {
+      id: '/_authed/admin/teams/'
+      path: '/teams'
+      fullPath: '/admin/teams/'
+      preLoaderRoute: typeof AuthedAdminTeamsIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/teams/$id': {
+      id: '/_authed/admin/teams/$id'
+      path: '/teams/$id'
+      fullPath: '/admin/teams/$id'
+      preLoaderRoute: typeof AuthedAdminTeamsIdRouteImport
+      parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/jams/$jam/edit': {
       id: '/_authed/jams/$jam/edit'
@@ -403,7 +554,32 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthedAdminRouteChildren {
+  AuthedAdminCompaniesRoute: typeof AuthedAdminCompaniesRoute
+  AuthedAdminGroupsRoute: typeof AuthedAdminGroupsRoute
+  AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
+  AuthedAdminAccountsIdRoute: typeof AuthedAdminAccountsIdRoute
+  AuthedAdminTeamsIdRoute: typeof AuthedAdminTeamsIdRoute
+  AuthedAdminAccountsIndexRoute: typeof AuthedAdminAccountsIndexRoute
+  AuthedAdminTeamsIndexRoute: typeof AuthedAdminTeamsIndexRoute
+}
+
+const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminCompaniesRoute: AuthedAdminCompaniesRoute,
+  AuthedAdminGroupsRoute: AuthedAdminGroupsRoute,
+  AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+  AuthedAdminAccountsIdRoute: AuthedAdminAccountsIdRoute,
+  AuthedAdminTeamsIdRoute: AuthedAdminTeamsIdRoute,
+  AuthedAdminAccountsIndexRoute: AuthedAdminAccountsIndexRoute,
+  AuthedAdminTeamsIndexRoute: AuthedAdminTeamsIndexRoute,
+}
+
+const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
+  AuthedAdminRouteChildren,
+)
+
 interface AuthedRouteChildren {
+  AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
   AuthedMeRoute: typeof AuthedMeRoute
   AuthedJamsNewRoute: typeof AuthedJamsNewRoute
   AuthedMeTeamsRoute: typeof AuthedMeTeamsRoute
@@ -415,6 +591,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAdminRoute: AuthedAdminRouteWithChildren,
   AuthedMeRoute: AuthedMeRoute,
   AuthedJamsNewRoute: AuthedJamsNewRoute,
   AuthedMeTeamsRoute: AuthedMeTeamsRoute,

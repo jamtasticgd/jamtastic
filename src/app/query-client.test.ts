@@ -19,4 +19,18 @@ describe('query client', () => {
     setTokens(null) // logout
     expect(invalidations).toBe(2)
   })
+
+  it('drops the account and admin data on logout', () => {
+    const client = createQueryClient()
+    setTokens({ access_token: 'a', refresh_token: 'r' })
+    client.setQueryData(['me'], { id: 'acc-1' })
+    client.setQueryData(['admin', 'accounts', 'acc-2'], { id: 'acc-2' })
+    client.setQueryData(['teams'], [])
+
+    setTokens(null)
+
+    expect(client.getQueryData(['me'])).toBeUndefined()
+    expect(client.getQueryData(['admin', 'accounts', 'acc-2'])).toBeUndefined()
+    expect(client.getQueryData(['teams'])).toEqual([])
+  })
 })
