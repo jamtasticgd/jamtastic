@@ -26,7 +26,7 @@ describe('Navbar', () => {
     expect(screen.getByRole('separator')).toBeInTheDocument()
   })
 
-  it('offers admins links to manage and create jams', async () => {
+  it('offers admins links to manage and create jams and to the admin area', async () => {
     setTokens({ access_token: 'a', refresh_token: 'r' })
     server.use(
       http.get(`${API}/me`, () =>
@@ -44,6 +44,7 @@ describe('Navbar', () => {
       'Meus times',
       'Gerenciar jams',
       'Nova jam',
+      'Administração',
       'Sair',
     ])
   })
